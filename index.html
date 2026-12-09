@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UC RL — Українська спільнота Rocket League</title>
+  <meta name="description" content="UC RL — українська спільнота Rocket League: Discord-сервер, турнір SLPK, кастомки та івенти.">
+  <meta name="theme-color" content="#0A1C4A">
+  <meta property="og:title" content="UC RL — Українська спільнота Rocket League">
+  <meta property="og:description" content="Discord-сервер, ліга SLPK, кастомки та івенти для українських гравців Rocket League.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Інтро показуємо лише з увімкненим JS і без «зменшеного руху»
+    document.documentElement.classList.add('js');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('with-intro');
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до змісту</a>
+
+  <!-- Інтро: відлік кікоффу -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__half intro__half--top"></div>
+    <div class="intro__half intro__half--bottom"></div>
+    <div class="intro__count" id="introCount"></div>
+    <button class="intro__skip" id="introSkip" type="button">Пропустити</button>
+  </div>
+
+  <!-- Табло-навігація -->
+  <header class="hud" id="hud">
+    <a class="hud__logo" href="#top" aria-label="UC RL, на початок">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 2v36M2 20h36" stroke="currentColor" stroke-width="2" opacity=".5"/><circle cx="20" cy="20" r="6" fill="var(--boost)"/></svg>
+      <span>UC RL</span>
+    </a>
+
+    <div class="score" role="status" aria-live="polite" aria-label="Рахунок міні-гри">
+      <span class="score__team score__team--blue">Сині</span>
+      <span class="score__num" id="scoreBlue">0</span>
+      <span class="score__clock" id="clock">5:00</span>
+      <span class="score__num score__num--yellow" id="scoreYellow">0</span>
+      <span class="score__team score__team--yellow">Жовті</span>
+    </div>
+
+    <div class="hud__right">
+      <nav class="hud__nav" aria-label="Розділи">
+        <a href="#discord">Discord</a>
+        <a href="#slpk">SLPK</a>
+        <a href="#events">Івенти</a>
+        <a href="#team">Команда</a>
+      </nav>
+      <a class="btn btn--small btn--boost hud__cta" data-discord href="#">Приєднатися</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Перший екран: поле, на якому можна грати -->
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <canvas class="hero__pitch" id="pitch" aria-label="Міні-гра: штовхай м'яч курсором або тапом у ворота" role="img"></canvas>
+      <div class="hero__goal-flash" id="goalFlash" aria-hidden="true"><span>Гол!</span></div>
+
+      <div class="hero__content">
+        <h1 class="hero__title" id="heroTitle" aria-label="UC RL">
+          <span class="hero__word" aria-hidden="true"><span>U</span><span>C</span></span>
+          <span class="hero__word hero__word--outline" aria-hidden="true"><span>R</span><span>L</span></span>
+        </h1>
+        <p class="hero__lead">Ukrainian Community of Rocket League. Сервер, де шукають тімейтів, грають власну лігу та разом переглядають кожен гол.</p>
+        <div class="hero__actions">
+          <a class="btn btn--boost" data-discord href="#">Приєднатися до Discord</a>
+          <a class="btn btn--ghost" href="#slpk">Турнір SLPK</a>
+        </div>
+      </div>
+
+      <p class="hero__hint" id="hint">Штовхни м'яч курсором у жовті ворота. На телефоні просто тапни біля м'яча.</p>
+    </section>
+
+    <!-- Discord -->
+    <section class="section discord" id="discord" aria-labelledby="discordTitle">
+      <div class="wrap discord__grid">
+        <div class="discord__text">
+          <h2 class="h2" id="discordTitle">Усе відбувається в&nbsp;Discord</h2>
+          <p class="lead">Тут ми шукаємо тімейтів на ранкед, збираємо кастомки, проводимо SLPK і просто спілкуємося українською про гру, яку любимо.</p>
+          <ul class="perks">
+            <li>Пара на ранкед у будь-який час</li>
+            <li>Ролі за рангом і платформою</li>
+            <li>Анонси турнірів і івентів першими</li>
+          </ul>
+          <a class="btn btn--boost" data-discord href="#">Приєднатися до сервера</a>
+          <p class="discord__online" id="discordOnline" hidden></p>
+        </div>
+
+        <div class="server" aria-label="Канали сервера">
+          <div class="server__head">
+            <span class="server__badge">UC</span>
+            <div>
+              <p class="server__name">UC RL</p>
+              <p class="server__sub">Ukrainian Community of Rocket League</p>
+            </div>
+          </div>
+          <p class="server__group">Текстові канали</p>
+          <ul class="server__list" id="textChannels"></ul>
+          <p class="server__group">Голосові канали</p>
+          <ul class="server__list server__list--voice" id="voiceChannels"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLPK: горизонтальна сцена -->
+    <section class="slpk" id="slpk" aria-labelledby="slpkTitle">
+      <div class="slpk__track" id="slpkTrack">
+        <div class="slpk__panel slpk__intro">
+          <p class="slpk__kicker">Головний турнір спільноти</p>
+          <h2 class="slpk__title" id="slpkTitle" data-slpk-short>SLPK</h2>
+          <p class="slpk__full" data-slpk-full>Slow League Pana Karmana</p>
+          <p class="slpk__about" data-slpk-about></p>
+          <dl class="slpk__facts" id="slpkFacts"></dl>
+        </div>
+        <ol class="slpk__stages" id="slpkStages"></ol>
+        <div class="slpk__panel slpk__outro">
+          <p class="slpk__outro-text">Твоя команда в наступному сезоні?</p>
+          <a class="btn btn--boost" data-discord href="#">Зареєструватися через Discord</a>
+        </div>
+      </div>
+      <div class="slpk__rail" aria-hidden="true"><span class="slpk__ball" id="slpkBall"></span></div>
+    </section>
+
+    <!-- Івенти -->
+    <section class="section events" id="events" aria-labelledby="eventsTitle">
+      <div class="wrap">
+        <h2 class="h2" id="eventsTitle">Окрім ліги</h2>
+        <p class="lead">Не все вирішує рейтинг. Ось що ще відбувається на сервері.</p>
+        <ul class="events__list" id="eventsList"></ul>
+      </div>
+    </section>
+
+    <!-- Команда -->
+    <section class="section team" id="team" aria-labelledby="teamTitle">
+      <div class="wrap">
+        <h2 class="h2" id="teamTitle">Хто тримає сервер</h2>
+        <p class="lead">Люди, які створили спільноту й щодня її ведуть.</p>
+        <div class="lineup" id="lineup"></div>
+      </div>
+    </section>
+
+    <!-- Словничок -->
+    <section class="section glossary" id="glossary" aria-labelledby="glossaryTitle">
+      <div class="wrap">
+        <h2 class="h2" id="glossaryTitle">Словничок новачка</h2>
+        <p class="lead">Щойно прийшов у гру? Натисни на слово, щоб дізнатися, що воно означає у чаті.</p>
+        <div class="terms" id="terms"></div>
+      </div>
+    </section>
+
+    <!-- Як долучитися -->
+    <section class="section join" id="join" aria-labelledby="joinTitle">
+      <div class="wrap">
+        <h2 class="h2" id="joinTitle">Як долучитися</h2>
+        <ol class="steps">
+          <li class="step">
+            <h3>Зайди на сервер</h3>
+            <p>Перейди за запрошенням і прочитай правила. Це займе хвилину.</p>
+          </li>
+          <li class="step">
+            <h3>Обери ролі</h3>
+            <p>Вкажи свій ранг і платформу, щоб тебе легше було знайти для гри.</p>
+          </li>
+          <li class="step">
+            <h3>Виходь на поле</h3>
+            <p>Пиши в пошук тімейтів, заходь на кастомки або реєструйся в SLPK.</p>
+          </li>
+        </ol>
+        <div class="join__cta">
+          <p class="join__big">Кікофф за&nbsp;тобою.</p>
+          <a class="btn btn--boost btn--large" data-discord href="#">Приєднатися до Discord</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p><strong>UC RL</strong>, Ukrainian Community of Rocket League</p>
+      <p class="footer__note">Неофіційний фанатський сайт. Rocket League є торговою маркою Psyonix LLC.</p>
+    </div>
+  </footer>
+
+  <!-- Кільце бусту: прогрес прокрутки -->
+  <div class="boost" id="boost" aria-hidden="true">
+    <svg viewBox="0 0 100 100">
+      <circle class="boost__track" cx="50" cy="50" r="42"/>
+      <circle class="boost__bar" id="boostBar" cx="50" cy="50" r="42"/>
+    </svg>
+    <span class="boost__num" id="boostNum">0</span>
+  </div>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/pitch.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
