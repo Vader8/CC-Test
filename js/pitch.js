@@ -8,7 +8,7 @@
   const ctx = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const C = { blue: '#2F6BFF', boost: '#FFD23F', chalk: '#EEF3FF', arena: '#0A1C4A' };
+  const C = { blue: '#3D7BFF', boost: '#FFD23F', chalk: '#F5F5F0', arena: '#000000' };
   const goalListeners = [];
   const touchListeners = [];
 
@@ -309,7 +309,7 @@
     // Шви, що обертаються
     ctx.clip();
     ctx.rotate(ball.rot);
-    ctx.strokeStyle = 'rgba(10,28,74,.45)'; ctx.lineWidth = Math.max(1.5, r * 0.09);
+    ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = Math.max(1.5, r * 0.09);
     for (let i = 0; i < 3; i++) {
       ctx.rotate(Math.PI * 2 / 3);
       ctx.beginPath(); ctx.arc(r * 0.95, 0, r * 0.6, 0, Math.PI * 2); ctx.stroke();
@@ -328,16 +328,16 @@
     ctx.fillStyle = 'rgba(0,0,0,.28)';
     roundRect(-L / 2 + 4, -Wd / 2 + 6, L, Wd, Wd * 0.3); ctx.fill();
     // Колеса
-    ctx.fillStyle = '#071233';
+    ctx.fillStyle = '#2a2a2a';
     [[-L * 0.3, -Wd * 0.55], [L * 0.22, -Wd * 0.55], [-L * 0.3, Wd * 0.55], [L * 0.22, Wd * 0.55]].forEach(([x, y]) => {
       roundRect(x - L * 0.11, y - Wd * 0.14, L * 0.22, Wd * 0.28, 3); ctx.fill();
     });
     // Кузов
-    ctx.fillStyle = C.blue;
-    roundRect(-L / 2, -Wd / 2, L, Wd, Wd * 0.32); ctx.fill();
     ctx.fillStyle = C.boost;
+    roundRect(-L / 2, -Wd / 2, L, Wd, Wd * 0.32); ctx.fill();
+    ctx.fillStyle = C.arena;
     ctx.fillRect(-L / 2 + 4, -Wd * 0.12, L - 8, Wd * 0.24);
-    ctx.fillStyle = 'rgba(10,28,74,.85)';
+    ctx.fillStyle = 'rgba(0,0,0,.85)';
     roundRect(-L * 0.12, -Wd * 0.36, L * 0.34, Wd * 0.72, 5); ctx.fill();
     ctx.restore();
   }
