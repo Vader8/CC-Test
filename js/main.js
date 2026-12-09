@@ -150,7 +150,7 @@
     terms.append(list, card);
   }
 
-  /* ---------- Табло: рахунок і годинник ---------- */
+  /* ---------- Рахунок міні-гри ---------- */
   const score = { blue: 0, yellow: 0 };
   const flash = $('#goalFlash');
   const hint = $('#hint');
@@ -175,27 +175,58 @@
     });
   }
 
-  // 5:00 → 0:00, далі овертайм +0:01, +0:02…
-  let seconds = 300;
-  function tickClock() {
-    const s = Math.abs(seconds);
-    $('#clock').textContent = (seconds < 0 ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    seconds--;
-  }
-  let clockStarted = false;
-  function startClock() {
-    if (clockStarted) return;
-    clockStarted = true;
-    tickClock();
-    setInterval(tickClock, 1000);
+  /* ---------- Плавний скрол (Lenis) ---------- */
+  let lenis = null;
+  if (window.Lenis && !reduced) {
+    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+    if (G) {
+      G.registerPlugin(window.ScrollTrigger);
+      lenis.on('scroll', window.ScrollTrigger.update);
+      G.ticker.add(t => lenis.raf(t * 1000));
+      G.ticker.lagSmoothing(0);
+    } else {
+      const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    }
   }
 
-  /* ---------- Шапка й кільце бусту ---------- */
-  const hud = $('#hud');
-  const bar = $('#boostBar');
-  const num = $('#boostNum');
-  const CIRC = 2 * Math.PI * 42;
-  bar.style.strokeDasharray = CIRC;
+  // Якорі прокручуються плавно, з тією самою інерцією
+  $$('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      const toTop = id === '#' || id === '#top';
+      const target = toTop ? 0 : document.querySelector(id);
+      if (target === null) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(target, { duration: 1.6, easing: t => 1 - Math.pow(1 - t, 4) });
+      else if (toTop) scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      if (!toTop) history.replaceState(null, '', id);
+    });
+  });
+
+  /* ---------- Навігація: активний розділ і прогрес ---------- */
+  const links = $$('.nav__links a');
+  const marker = $('#navMarker');
+  const progress = $('#navProgress');
+  const sections = links.map(a => document.getElementById(a.dataset.section));
+  let current = null;
+
+  function sectionBox(el) {
+    const host = el.parentElement && el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el;
+    return host.getBoundingClientRect();
+  }
+  function setActive(i) {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, j) => a.classList.toggle('is-active', j === i));
+    if (i === null) { marker.style.opacity = '0'; return; }
+    const a = links[i];
+    marker.style.width = a.offsetWidth + 'px';
+    marker.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    marker.style.opacity = '1';
+  }
+
   let ticking = false;
   function onScroll() {
     if (ticking) return;
@@ -203,20 +234,25 @@
     requestAnimationFrame(() => {
       const max = document.documentElement.scrollHeight - innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-      bar.style.strokeDashoffset = CIRC * (1 - p);
-      num.textContent = Math.round(p * 100);
-      hud.classList.toggle('is-scrolled', scrollY > 40);
+      progress.style.transform = 'scaleX(' + p + ')';
+      const line = innerHeight * 0.45;
+      let found = null;
+      sections.forEach((el, i) => {
+        if (!el) return;
+        const r = sectionBox(el);
+        if (r.top <= line && r.bottom > line) found = i;
+      });
+      setActive(found);
       ticking = false;
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
+  addEventListener('resize', () => { const c = current; current = -1; setActive(c); onScroll(); });
   onScroll();
 
   /* ---------- Без GSAP або зі «зменшеним рухом» — без кінематографа ---------- */
   if (!G || !root.classList.contains('with-intro')) {
     root.classList.add('is-intro-done');
-    startClock();
     return;
   }
 
@@ -225,7 +261,8 @@
   /* ---------- Інтро: 3, 2, 1, Го! ---------- */
   const count = $('#introCount');
   const letters = $$('.hero__word > span');
-  root.style.overflow = 'hidden';
+  if (lenis) lenis.stop(); else root.style.overflow = 'hidden';
+  scrollTo(0, 0);
 
   const intro = G.timeline({
     defaults: { ease: 'power3.out' },
@@ -234,23 +271,23 @@
   ['3', '2', '1', 'Го!'].forEach((n, i) => {
     intro
       .call(() => { count.textContent = n; })
-      .fromTo(count, { scale: 2.6, opacity: 0, rotate: i % 2 ? 8 : -8 }, { scale: 1, opacity: 1, rotate: 0, duration: 0.32, ease: 'expo.out' })
-      .to(count, { scale: 0.6, opacity: 0, duration: 0.2, ease: 'power2.in' }, '+=0.22');
+      .fromTo(count, { scale: 2.4, opacity: 0, rotate: i % 2 ? 6 : -6, filter: 'blur(12px)' }, { scale: 1, opacity: 1, rotate: 0, filter: 'blur(0px)', duration: 0.38, ease: 'expo.out' })
+      .to(count, { scale: 0.7, opacity: 0, filter: 'blur(8px)', duration: 0.24, ease: 'power2.in' }, '+=0.18');
   });
   intro
     .set('#intro', { pointerEvents: 'none' })
-    .to('.intro__half--top', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '-=0.15')
-    .to('.intro__half--bottom', { yPercent: 100, duration: 0.9, ease: 'expo.inOut' }, '<')
+    .to('.intro__half--top', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '-=0.15')
+    .to('.intro__half--bottom', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, '<')
     .to('.intro__skip', { opacity: 0, duration: 0.2 }, '<')
-    .from(letters, { yPercent: 110, rotateX: -80, opacity: 0, transformOrigin: '50% 100%', duration: 1, stagger: 0.07, ease: 'back.out(1.6)' }, '-=0.45')
-    .from('.hero__lead, .hero__actions', { y: 30, opacity: 0, duration: 0.7, stagger: 0.1 }, '-=0.6')
-    .from('.score', { yPercent: -160, duration: 0.7, ease: 'back.out(1.8)' }, '<')
-    .from('.hud__logo, .hud__right', { opacity: 0, duration: 0.6 }, '<');
+    .from(letters, { yPercent: 105, rotateX: -70, opacity: 0, filter: 'blur(10px)', transformOrigin: '50% 100%', duration: 1.3, stagger: 0.08, ease: 'expo.out' }, '-=0.55')
+    .from('.hero__lead, .hero__actions', { y: 28, opacity: 0, duration: 1, stagger: 0.12, ease: 'expo.out' }, '-=1')
+    .from('.nav__pill', { y: -40, opacity: 0, duration: 1.1, ease: 'expo.out' }, '<')
+    .from('.hero__side', { y: 24, opacity: 0, duration: 1, ease: 'expo.out', clearProps: 'transform,opacity' }, '<0.2');
 
   function finishIntro() {
     root.classList.add('is-intro-done');
-    root.style.overflow = '';
-    startClock();
+    if (lenis) lenis.start(); else root.style.overflow = '';
+    G.set(letters, { clearProps: 'filter' });
     ScrollTrigger.refresh();
   }
   const skip = () => { if (intro.progress() < 1) intro.progress(1); };
@@ -260,6 +297,12 @@
 
   /* ---------- Прокрутка ---------- */
   const mm = G.matchMedia();
+
+  // Перший екран м'яко відпливає вгору при прокрутці
+  G.fromTo('.hero__content, .hero__side', { yPercent: 0, opacity: 1 }, {
+    yPercent: -18, opacity: 0, ease: 'none', immediateRender: false,
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+  });
 
   // SLPK: горизонтальна сцена, м'яч котиться по етапах сезону
   mm.add('(min-width: 861px)', () => {
@@ -271,7 +314,7 @@
       scrollTrigger: {
         trigger: '#slpk',
         pin: true,
-        scrub: 0.8,
+        scrub: 1.2,
         start: 'top top',
         end: () => '+=' + dist(),
         invalidateOnRefresh: true
@@ -279,15 +322,15 @@
     });
     G.to('#slpkBall', {
       left: '100%', rotation: 900, ease: 'none',
-      scrollTrigger: { trigger: '#slpk', start: 'top top', end: () => '+=' + dist(), scrub: 0.8, invalidateOnRefresh: true }
+      scrollTrigger: { trigger: '#slpk', start: 'top top', end: () => '+=' + dist(), scrub: 1.2, invalidateOnRefresh: true }
     });
     G.to('.slpk__title', {
       xPercent: -25, ease: 'none',
-      scrollTrigger: { trigger: '#slpk', start: 'top top', end: () => '+=' + innerWidth, scrub: true }
+      scrollTrigger: { trigger: '#slpk', start: 'top top', end: () => '+=' + innerWidth, scrub: 1.2 }
     });
     $$('.slpk__stage').forEach(st => {
       G.from(st.querySelectorAll('h3, p'), {
-        y: 50, opacity: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out',
+        y: 40, opacity: 0, stagger: 0.1, duration: 1, ease: 'expo.out',
         scrollTrigger: { trigger: st, containerAnimation: scene, start: 'left 75%', toggleActions: 'play none none reverse' }
       });
     });
@@ -297,16 +340,15 @@
   mm.add('(min-width: 861px)', () => {
     G.fromTo('.server', { y: 60, rotate: 4 }, {
       y: -40, rotate: -1, ease: 'none',
-      scrollTrigger: { trigger: '#discord', start: 'top bottom', end: 'bottom top', scrub: true }
+      scrollTrigger: { trigger: '#discord', start: 'top bottom', end: 'bottom top', scrub: 1 }
     });
   });
 
   // Команда виходить на поле, як у трансляції
   G.from('.player', {
-    y: 90, rotateX: -55, opacity: 0, transformOrigin: '50% 100%',
-    duration: 0.9, ease: 'back.out(1.4)', stagger: 0.12,
-    scrollTrigger: { trigger: '#lineup', start: 'top 78%', once: true },
+    y: 70, rotateX: -40, opacity: 0, transformOrigin: '50% 100%',
+    duration: 1.2, ease: 'expo.out', stagger: 0.1,
+    scrollTrigger: { trigger: '#lineup', start: 'top 80%', once: true },
     clearProps: 'transform,opacity'
   });
-
 })();

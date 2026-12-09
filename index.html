@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UC RL — Українська спільнота Rocket League</title>
-  <meta name="claude:search" content="Сайт-візитівка української спільноти Rocket League UC RL у чорних і жовтих кольорах. На першому екрані інтерактивне поле: курсором штовхаєш м'яч у ворота, а табло в меню рахує голи. Далі розповідь про Discord-сервер, лігу SLPK з горизонтальною прокруткою етапів, івенти, команду адміністраторів і словничок гравця. Схоже на кіберспортивний лендінг або фан-сайт ігрової спільноти.">
+  <meta name="claude:search" content="Сайт-візитівка української спільноти Rocket League UC RL у чорних і жовтих кольорах. На першому екрані інтерактивне поле: курсором штовхаєш м'яч у ворота, а табло на полі рахує голи. Далі розповідь про Discord-сервер, лігу SLPK з горизонтальною прокруткою етапів, івенти, команду адміністраторів і словничок гравця. Схоже на кіберспортивний лендінг або фан-сайт ігрової спільноти.">
   <meta name="description" content="UC RL — українська спільнота Rocket League: Discord-сервер, турнір SLPK, кастомки та івенти.">
   <meta name="theme-color" content="#000000">
   <meta property="og:title" content="UC RL — Українська спільнота Rocket League">
@@ -31,29 +31,22 @@
     <button class="intro__skip" id="introSkip" type="button">Пропустити</button>
   </div>
 
-  <!-- Табло-навігація -->
-  <header class="hud" id="hud">
-    <a class="hud__logo" href="#top" aria-label="UC RL, на початок">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 2v36M2 20h36" stroke="currentColor" stroke-width="2" opacity=".5"/><circle cx="20" cy="20" r="6" fill="var(--boost)"/></svg>
-      <span>UC RL</span>
-    </a>
-
-    <div class="score" role="status" aria-live="polite" aria-label="Рахунок міні-гри">
-      <span class="score__team score__team--blue">Сині</span>
-      <span class="score__num" id="scoreBlue">0</span>
-      <span class="score__clock" id="clock">5:00</span>
-      <span class="score__num score__num--yellow" id="scoreYellow">0</span>
-      <span class="score__team score__team--yellow">Жовті</span>
-    </div>
-
-    <div class="hud__right">
-      <nav class="hud__nav" aria-label="Розділи">
-        <a href="#discord">Discord</a>
-        <a href="#slpk">SLPK</a>
-        <a href="#events">Івенти</a>
-        <a href="#team">Команда</a>
+  <!-- Плаваюча навігація -->
+  <header class="nav" id="nav">
+    <div class="nav__pill">
+      <a class="nav__logo" href="#top" aria-label="UC RL, на початок">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="var(--boost)"/></svg>
+        <span>UC RL</span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Розділи">
+        <span class="nav__marker" id="navMarker" aria-hidden="true"></span>
+        <a href="#discord" data-section="discord">Discord</a>
+        <a href="#slpk" data-section="slpk">SLPK</a>
+        <a href="#events" data-section="events">Івенти</a>
+        <a href="#team" data-section="team">Команда</a>
       </nav>
-      <a class="btn btn--small btn--boost hud__cta" data-discord href="#">Приєднатися</a>
+      <a class="nav__cta" data-discord href="#">Приєднатися</a>
+      <span class="nav__progress" id="navProgress" aria-hidden="true"></span>
     </div>
   </header>
 
@@ -75,7 +68,16 @@
         </div>
       </div>
 
-      <p class="hero__hint" id="hint">Штовхни м'яч курсором у жовті ворота. На телефоні просто тапни біля м'яча.</p>
+      <div class="hero__side">
+        <p class="hero__hint" id="hint">Штовхни м'яч курсором у жовті ворота. На телефоні просто тапни біля м'яча.</p>
+        <div class="score" role="status" aria-live="polite" aria-label="Рахунок міні-гри">
+          <span class="score__team"><i class="score__dot score__dot--blue"></i>Сині</span>
+          <b class="score__num" id="scoreBlue">0</b>
+          <span class="score__sep">:</span>
+          <b class="score__num" id="scoreYellow">0</b>
+          <span class="score__team">Жовті<i class="score__dot score__dot--yellow"></i></span>
+        </div>
+      </div>
     </section>
 
     <!-- Discord -->
@@ -188,17 +190,10 @@
     </div>
   </footer>
 
-  <!-- Кільце бусту: прогрес прокрутки -->
-  <div class="boost" id="boost" aria-hidden="true">
-    <svg viewBox="0 0 100 100">
-      <circle class="boost__track" cx="50" cy="50" r="42"/>
-      <circle class="boost__bar" id="boostBar" cx="50" cy="50" r="42"/>
-    </svg>
-    <span class="boost__num" id="boostNum">0</span>
-  </div>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/pitch.js"></script>
   <script src="js/main.js"></script>
