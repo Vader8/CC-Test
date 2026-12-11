@@ -1,4 +1,4 @@
-/* UC RL — рендер даних, табло, інтро та анімації */
+/* UC RL — рендер даних, інтро та анімації прокрутки */
 (function () {
   const D = window.UCRL || {};
   const G = window.gsap;
@@ -117,64 +117,6 @@
     });
   }
 
-  /* ---------- Словничок ---------- */
-  const terms = $('#terms');
-  const gloss = D.glossary || [];
-  if (gloss.length) {
-    const list = h('div', 'terms__list');
-    list.setAttribute('role', 'group');
-    list.setAttribute('aria-label', 'Терміни');
-    const card = h('div', 'terms__card');
-    card.setAttribute('aria-live', 'polite');
-    const word = h('p', 'terms__word');
-    const text = h('p', 'terms__text');
-    card.append(word, text);
-    const buttons = gloss.map((g, i) => {
-      const b = h('button', 'term-btn', g.term);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => select(i));
-      list.append(b);
-      return b;
-    });
-    function select(i) {
-      buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-      word.textContent = gloss[i].term;
-      text.textContent = gloss[i].text;
-      if (G && !reduced) {
-        G.fromTo(word, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'back.out(2)' });
-        G.fromTo(text, { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.08 });
-      }
-    }
-    select(0);
-    terms.append(list, card);
-  }
-
-  /* ---------- Рахунок міні-гри ---------- */
-  const score = { blue: 0, yellow: 0 };
-  const flash = $('#goalFlash');
-  const hint = $('#hint');
-  if (window.UCPitch) {
-    window.UCPitch.onGoal(side => {
-      score[side]++;
-      const el = side === 'blue' ? $('#scoreBlue') : $('#scoreYellow');
-      el.textContent = score[side];
-      el.classList.remove('is-bump'); void el.offsetWidth; el.classList.add('is-bump');
-      hint.classList.add('is-hidden');
-      flash.querySelector('span').textContent = side === 'blue' ? 'Гол!' : 'Автогол!';
-      if (G && !reduced) {
-        G.timeline()
-          .set(flash, { visibility: 'visible' })
-          .fromTo(flash.firstElementChild, { scale: 0.2, rotate: -30, opacity: 0 }, { scale: 1, rotate: -6, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' })
-          .to(flash.firstElementChild, { scale: 1.15, opacity: 0, duration: 0.4, delay: 0.5, ease: 'power2.in' })
-          .set(flash, { visibility: 'hidden' });
-      } else {
-        flash.style.visibility = 'visible';
-        setTimeout(() => (flash.style.visibility = 'hidden'), 1200);
-      }
-    });
-  }
-
   /* ---------- Плавний скрол (Lenis) ---------- */
   let lenis = null;
   if (window.Lenis && !reduced) {
@@ -251,55 +193,75 @@
   onScroll();
 
   /* ---------- Без GSAP або зі «зменшеним рухом» — без кінематографа ---------- */
-  if (!G || !root.classList.contains('with-intro')) {
+  if (!G || !root.classList.contains('motion')) {
     root.classList.add('is-intro-done');
     return;
   }
 
   G.registerPlugin(window.ScrollTrigger);
 
-  /* ---------- Інтро: 3, 2, 1, Го! ---------- */
-  const count = $('#introCount');
-  const letters = $$('.hero__word > span');
-  if (lenis) lenis.stop(); else root.style.overflow = 'hidden';
-  scrollTo(0, 0);
+  /* ---------- Інтро з емблемою ---------- */
+  const E = window.UCEmblem || {};
+  const replayBtn = $('#replayIntro');
+  const skipBtn = $('#introSkip');
+  const toTop = () => (lenis ? lenis.scrollTo(0, { duration: 1.4, easing: t => 1 - Math.pow(1 - t, 4) }) : scrollTo({ top: 0, behavior: 'smooth' }));
+  E.onTop = toTop;
 
-  const intro = G.timeline({
-    defaults: { ease: 'power3.out' },
-    onComplete: finishIntro
-  });
-  ['3', '2', '1', 'Го!'].forEach((n, i) => {
-    intro
-      .call(() => { count.textContent = n; })
-      .fromTo(count, { scale: 2.4, opacity: 0, rotate: i % 2 ? 6 : -6, filter: 'blur(12px)' }, { scale: 1, opacity: 1, rotate: 0, filter: 'blur(0px)', duration: 0.38, ease: 'expo.out' })
-      .to(count, { scale: 0.7, opacity: 0, filter: 'blur(8px)', duration: 0.24, ease: 'power2.in' }, '+=0.18');
-  });
-  intro
-    .set('#intro', { pointerEvents: 'none' })
-    .to('.intro__half--top', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '-=0.15')
-    .to('.intro__half--bottom', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, '<')
-    .to('.intro__skip', { opacity: 0, duration: 0.2 }, '<')
-    .from(letters, { yPercent: 105, rotateX: -70, opacity: 0, filter: 'blur(10px)', transformOrigin: '50% 100%', duration: 1.3, stagger: 0.08, ease: 'expo.out' }, '-=0.55')
-    .from('.hero__lead, .hero__actions', { y: 28, opacity: 0, duration: 1, stagger: 0.12, ease: 'expo.out' }, '-=1')
-    .from('.nav__pill', { y: -40, opacity: 0, duration: 1.1, ease: 'expo.out' }, '<')
-    .from('.hero__side', { y: 24, opacity: 0, duration: 1, ease: 'expo.out', clearProps: 'transform,opacity' }, '<0.2');
+  // Навігація й текст першого екрана з'являються, коли емблема сідає на місце
+  function reveal() {
+    return G.timeline()
+      .fromTo('.nav__pill', { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity' }, 0)
+      .fromTo('.hero__title', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity' }, 0.05)
+      .fromTo('.hero__aside > *', { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.1, clearProps: 'transform,opacity' }, 0.15);
+  }
 
+  let introTl = null;
+  function playIntro() {
+    if (!E.intro) return;
+    if (lenis) { lenis.scrollTo(0, { immediate: true, force: true }); lenis.stop(); }
+    else { scrollTo(0, 0); root.style.overflow = 'hidden'; }
+    root.classList.add('with-intro');
+    root.classList.remove('is-intro-done');
+    G.set(['.nav__pill', '.hero__title', '.hero__aside > *'], { opacity: 0 });
+    introTl = E.intro();
+    G.set(skipBtn, { opacity: 1 });
+    introTl.add(reveal(), 2.0)
+      .to(skipBtn, { opacity: 0, duration: 0.3 }, 1.8)
+      .eventCallback('onComplete', finishIntro);
+    root.classList.add('is-intro-ready');
+    introTl.play(0);
+  }
   function finishIntro() {
     root.classList.add('is-intro-done');
     if (lenis) lenis.start(); else root.style.overflow = '';
-    G.set(letters, { clearProps: 'filter' });
+    try { sessionStorage.setItem('ucrl-intro', '1'); } catch (e) {}
+    if (E.ready) E.ready();
+    replayBtn.hidden = false;
     ScrollTrigger.refresh();
   }
-  const skip = () => { if (intro.progress() < 1) intro.progress(1); };
-  $('#introSkip').addEventListener('click', skip);
-  $('#intro').addEventListener('click', skip);
+  const skip = () => { if (introTl && introTl.progress() < 1 && !root.classList.contains('is-intro-done')) introTl.progress(1); };
+  skipBtn.addEventListener('click', skip);
+  document.addEventListener('pointerdown', e => { if (root.classList.contains('with-intro') && !root.classList.contains('is-intro-done') && e.target !== replayBtn) skip(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') skip(); });
+  replayBtn.addEventListener('click', () => { replayBtn.hidden = true; playIntro(); });
+
+  if (root.classList.contains('with-intro') && E.intro) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    playIntro();
+  } else {
+    // Інтро вже бачили в цій сесії: лише м'яко показуємо перший екран
+    root.classList.add('is-intro-ready', 'is-intro-done');
+    G.from('#crest .emblem', { opacity: 0, scale: 0.94, transformOrigin: '50% 50%', duration: 1.2, ease: 'expo.out', clearProps: 'transform,opacity' });
+    reveal();
+    if (E.ready) E.ready();
+    replayBtn.hidden = !E.intro;
+  }
 
   /* ---------- Прокрутка ---------- */
   const mm = G.matchMedia();
 
   // Перший екран м'яко відпливає вгору при прокрутці
-  G.fromTo('.hero__content, .hero__side', { yPercent: 0, opacity: 1 }, {
+  G.fromTo('.hero__bottom', { yPercent: 0, opacity: 1 }, {
     yPercent: -18, opacity: 0, ease: 'none', immediateRender: false,
     scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
   });
