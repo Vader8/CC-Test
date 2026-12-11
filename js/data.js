@@ -6,7 +6,7 @@
 window.UCRL = {
   discord: {
     // Постійне посилання-запрошення на сервер
-    invite: "https://discord.gg/Y94FxreEsQ",
+    invite: "https://discord.gg/T44QFGxjn",
     // Необов'язково: ID сервера. Якщо в налаштуваннях сервера увімкнено віджет
     // (Server Settings → Widget), сайт показуватиме, скільки людей зараз онлайн.
     guildId: "",
