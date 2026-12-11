@@ -23,17 +23,24 @@
     a.rel = 'noopener';
   });
 
-  const textList = $('#textChannels');
-  (discord.textChannels || []).forEach(c => {
-    const li = h('li');
-    li.append(h('span', 'server__chan', c.name), h('span', 'server__note', c.note));
-    textList.append(li);
-  });
-  const voiceList = $('#voiceChannels');
-  (discord.voiceChannels || []).forEach(name => {
-    const li = h('li');
-    li.append(h('span', 'server__chan', name));
-    voiceList.append(li);
+  const chanRoot = $('#serverChannels');
+  (discord.categories || []).forEach(cat => {
+    const group = h('details', 'server__cat');
+    group.open = true;
+    const sum = h('summary', 'server__group', cat.title);
+    const list = h('ul', 'server__list');
+    (cat.channels || []).forEach(c => {
+      const li = h('li', 'server__item server__item--' + (c.type || 'text'));
+      const name = h('span', 'server__chan');
+      if (c.emoji) name.append(h('span', 'server__emoji', c.emoji));
+      name.append(document.createTextNode(c.name));
+      li.append(h('span', 'server__icon'), name);
+      if (c.limit) li.append(h('span', 'server__limit', '0/' + c.limit));
+      else if (c.note) li.append(h('span', 'server__note', c.note));
+      list.append(li);
+    });
+    group.append(sum, list);
+    chanRoot.append(group);
   });
 
   if (discord.guildId) {
