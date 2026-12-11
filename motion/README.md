@@ -7,7 +7,7 @@
 
 ```bash
 npm install
-npm run studio   # редактор з таймлайном у браузері
+npm run studio         # редактор з таймлайном у браузері
 npm run render         # рендер у out/ucrl-intro.mp4
 npm run render:green   # версія на зеленому для хромакею
 ```
