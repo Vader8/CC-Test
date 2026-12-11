@@ -3,7 +3,6 @@ import {
   Easing,
   Img,
   interpolate,
-  random,
   spring,
   staticFile,
   useCurrentFrame,
@@ -12,20 +11,22 @@ import {
 import { CameraMotionBlur } from '@remotion/motion-blur';
 import E from './emblem.json';
 
-// Таймлайн (кадри при 60 fps). Усе відео — 6.5 с.
-export const DURATION = 390;
+// Таймлайн (кадри при 60 fps). Усе відео — 4 с.
+export const DURATION = 240;
 const T = {
-  letters: 12, // літери UC RL вилітають
-  ballIn: 72, // м'яч з'являється за літерами
-  ballRush: 110, // м'яч летить у камеру
-  impact: 172, // м'яч заповнив екран
-  settle: 240, // м'яч сів на своє місце в емблемі
-  whiteRing: 212,
-  yellowRing: 222,
-  arcText: 236,
-  shock: 262,
-  dots: 282,
-  sweep: 300,
+  letters: 4, // літери UC RL вилітають (крок 5 кадрів)
+  ballIn: 26, // м'яч з'являється за літерами
+  ballRush: 50, // м'яч закручується й наближається
+  peak: 86, // найближча точка м'яча
+  pull: 84, // камера відкочується до повної емблеми
+  settle: 128, // емблема на місці
+  ballRest: 112, // м'яч перестав крутитись
+  whiteRing: 100,
+  yellowRing: 106,
+  arcText: 114,
+  shock: 134,
+  dots: 140,
+  sweep: 160,
 };
 
 const Y = '#FFD23F';
@@ -33,7 +34,7 @@ const W = '#F5F5F0';
 const G = '#1A1A1A';
 const W_FULL = 1920;
 const H_FULL = 1080;
-const CAM_START = 2.5; // крупний план літер
+const CAM_START = 2.3; // крупний план літер
 const CAM_END = 900 / 512; // фінальна емблема висотою 900 px
 const BALL = 314; // діаметр м'яча в просторі емблеми 512×512
 
@@ -44,14 +45,14 @@ const lerp = (f, inp, out, ease) => interpolate(f, inp, out, { ...clamp, easing:
 function useCamera(f) {
   // наближення → відкат до повної емблеми → ледь помітний наїзд на фіналі
   let cam = CAM_START;
-  if (f >= T.impact) cam = lerp(f, [T.impact, T.settle], [CAM_START, CAM_END], Easing.bezier(0.65, 0, 0.2, 1));
-  if (f >= T.settle) cam = lerp(f, [T.settle, DURATION], [CAM_END, CAM_END * 1.03], Easing.out(Easing.quad));
+  if (f >= T.pull) cam = lerp(f, [T.pull, T.settle], [CAM_START, CAM_END], Easing.bezier(0.65, 0, 0.2, 1));
+  if (f >= T.settle) cam = lerp(f, [T.settle, DURATION], [CAM_END, CAM_END * 1.025], Easing.out(Easing.quad));
   // точка фокусу: спершу центр напису, потім центр емблеми
-  const fy = lerp(f, [T.impact, T.settle], [282, 256], Easing.bezier(0.65, 0, 0.2, 1));
-  // трясіння при «ударі»
-  const k = f >= T.impact ? Math.exp(-(f - T.impact) / 6) : 0;
-  const sx = k * 18 * Math.sin(f * 2.1);
-  const sy = k * 14 * Math.cos(f * 2.7);
+  const fy = lerp(f, [T.pull, T.settle], [282, 256], Easing.bezier(0.65, 0, 0.2, 1));
+  // легкий поштовх, коли м'яч підлетів найближче
+  const k = f >= T.peak ? Math.exp(-(f - T.peak) / 5) : 0;
+  const sx = k * 6 * Math.sin(f * 2.1);
+  const sy = k * 5 * Math.cos(f * 2.7);
   return { cam, fy, sx, sy };
 }
 
@@ -60,12 +61,13 @@ const camTransform = ({ cam, fy, sx, sy }) =>
 
 // ---------- М'яч ----------
 function ballState(f) {
+  // м'яч не заповнює екран: росте лише трохи більше за свій фінальний розмір
   let s = 0;
-  if (f >= T.ballIn) s = lerp(f, [T.ballIn, T.ballRush], [0, 0.38], Easing.out(Easing.back(1.6)));
-  if (f >= T.ballRush) s = lerp(f, [T.ballRush, T.impact], [0.38, 2.95], Easing.in(Easing.cubic));
-  if (f >= T.impact) s = lerp(f, [T.impact, T.settle], [2.95, 1], Easing.bezier(0.65, 0, 0.2, 1));
-  const spin = lerp(f, [T.ballIn, T.settle], [-1620, 0], Easing.bezier(0.3, 0.1, 0.25, 1));
-  const op = lerp(f, [T.ballIn, T.ballIn + 8], [0, 1]) * lerp(f, [T.settle - 35, T.settle + 5], [1, 0.35]);
+  if (f >= T.ballIn) s = lerp(f, [T.ballIn, T.ballRush], [0, 0.42], Easing.out(Easing.cubic));
+  if (f >= T.ballRush) s = lerp(f, [T.ballRush, T.peak], [0.42, 1.08], Easing.in(Easing.quad));
+  if (f >= T.peak) s = lerp(f, [T.peak, T.ballRest], [1.08, 1], Easing.out(Easing.cubic));
+  const spin = lerp(f, [T.ballIn, T.ballRest], [-900, 0], Easing.bezier(0.3, 0.1, 0.25, 1));
+  const op = lerp(f, [T.ballIn, T.ballIn + 10], [0, 1]);
   return { s, spin, op };
 }
 
@@ -91,6 +93,11 @@ const Ball = () => {
           opacity: op,
         }}
       />
+      {/* затемнення 20% + внутрішня тінь по краю (з PSD), світло не обертається */}
+      <Img
+        src={staticFile('ball-shade.png')}
+        style={{ position: 'absolute', width: size, height: size, left: cx - size / 2, top: cy - size / 2, opacity: op }}
+      />
     </AbsoluteFill>
   );
 };
@@ -98,7 +105,7 @@ const Ball = () => {
 // ---------- Фон ----------
 const Background = () => {
   const f = useCurrentFrame();
-  const glow = lerp(f, [0, 30], [0, 0.07]) + lerp(f, [T.ballRush, T.impact, T.settle + 30], [0, 0.1, 0]);
+  const glow = lerp(f, [0, 24], [0, 0.07]) + lerp(f, [T.ballRush, T.peak, T.settle + 20], [0, 0.05, 0]);
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill
@@ -114,8 +121,8 @@ const Background = () => {
 const EmblemBack = () => {
   const f = useCurrentFrame();
   const c = useCamera(f);
-  const disc = lerp(f, [T.impact + 30, T.settle], [0, 1], Easing.out(Easing.cubic));
-  const grey = lerp(f, [T.impact + 28, T.settle - 8], [0, 1], Easing.out(Easing.cubic));
+  const disc = lerp(f, [T.pull + 10, T.settle], [0, 1], Easing.out(Easing.cubic));
+  const grey = lerp(f, [T.pull + 10, T.settle - 8], [0, 1], Easing.out(Easing.cubic));
   return (
     <AbsoluteFill>
       <svg width={W_FULL} height={H_FULL} viewBox={`0 0 ${W_FULL} ${H_FULL}`}>
@@ -157,11 +164,11 @@ const EmblemFront = () => {
 
   // Великі літери: вилітають із центру напису з глибини
   const letters = [...E.uc, ...E.rl].map((L, i) => {
-    const p = spring({ frame: f - (T.letters + i * 8), fps, config: { damping: 13, stiffness: 110, mass: 0.9 } });
+    const p = spring({ frame: f - (T.letters + i * 5), fps, config: { damping: 14, stiffness: 130, mass: 0.85 } });
     const lin = Math.min(p, 1);
     // під час польоту м'яча літери трохи «відступають», після удару повертаються
-    const push = lerp(f, [T.ballRush, T.impact], [1, 0.93], Easing.in(Easing.quad)) *
-      lerp(f, [T.impact, T.impact + 25], [1, 1 / 0.93], Easing.out(Easing.back(2)));
+    const push = lerp(f, [T.ballRush, T.peak], [1, 0.95], Easing.in(Easing.quad)) *
+      lerp(f, [T.peak, T.peak + 22], [1, 1 / 0.95], Easing.out(Easing.back(2)));
     const s = Math.max(0.0001, (0.12 + 0.88 * p) * push);
     const dx = (1 - lin) * (256 - L.cx) * 0.9;
     const dy = (1 - lin) * (282 - L.cy) * 0.9;
@@ -184,7 +191,7 @@ const EmblemFront = () => {
 
   // Текст по колу: літера за літерою, виїжджає зсередини назовні
   const arcGlyphs = [...E.top, ...E.bottom.slice().reverse()].map((g, i) => {
-    const start = T.arcText + i * 1.6;
+    const start = T.arcText + i * 1.1;
     const p = spring({ frame: f - start, fps, config: { damping: 16, stiffness: 140 } });
     if (p <= 0.001) return null;
     const a = (g.ang * Math.PI) / 180;
@@ -200,13 +207,13 @@ const EmblemFront = () => {
     );
   });
 
-  const dot = (i) => spring({ frame: f - (T.dots + i * 6), fps, config: { damping: 10, stiffness: 180 } });
+  const dot = (i) => spring({ frame: f - (T.dots + i * 5), fps, config: { damping: 10, stiffness: 180 } });
 
   // Хвиля від емблеми
-  const sp = lerp(f, [T.shock, T.shock + 45], [0, 1], Easing.out(Easing.cubic));
+  const sp = lerp(f, [T.shock, T.shock + 40], [0, 1], Easing.out(Easing.cubic));
 
   // Відблиск по літерах
-  const sweepX = lerp(f, [T.sweep, T.sweep + 40], [-160, 640], Easing.inOut(Easing.quad));
+  const sweepX = lerp(f, [T.sweep, T.sweep + 34], [-160, 640], Easing.inOut(Easing.quad));
 
   return (
     <AbsoluteFill>
@@ -227,8 +234,10 @@ const EmblemFront = () => {
           </linearGradient>
         </defs>
         <g transform={camTransform(c)}>
-          <DrawRing r={160} width={8} color={W} from={T.whiteRing} dur={38} />
-          <DrawRing r={236} width={10} color={Y} from={T.yellowRing} dur={40} reverse />
+          {/* чорне кільце під білим — з доопрацьованого PSD */}
+          <DrawRing r={154.6} width={7.6} color="#000" from={T.whiteRing} dur={30} />
+          <DrawRing r={160} width={8} color={W} from={T.whiteRing} dur={30} />
+          <DrawRing r={236} width={10} color={Y} from={T.yellowRing} dur={32} reverse />
           {sp > 0 && sp < 1 && (
             <circle cx={256} cy={256} r={236 + sp * 200} fill="none" stroke={Y} strokeWidth={10 * (1 - sp)} opacity={0.8 * (1 - sp)} />
           )}
@@ -237,7 +246,7 @@ const EmblemFront = () => {
             <circle key={i} cx={256 + s * 200} cy={256} r={6 * Math.max(0, dot(i))} fill={Y} />
           ))}
           <g filter="url(#ts)">{letters}</g>
-          {f >= T.sweep && f <= T.sweep + 40 && (
+          {f >= T.sweep && f <= T.sweep + 34 && (
             <g clipPath="url(#lettersClip)">
               <rect x={sweepX} y={150} width={110} height={260} fill="url(#sweep)" transform={`skewX(-20)`} opacity={0.7} />
             </g>
@@ -248,47 +257,6 @@ const EmblemFront = () => {
   );
 };
 
-// ---------- Іскри при ударі (в координатах екрана) ----------
-const Sparks = () => {
-  const f = useCurrentFrame();
-  const t = f - T.impact;
-  if (t < 0 || t > 60) return null;
-  const parts = Array.from({ length: 46 }, (_, i) => {
-    const a = random('a' + i) * Math.PI * 2;
-    const v = 14 + random('v' + i) * 26;
-    const dist = (v * (1 - Math.exp(-t / 14))) * 14;
-    const life = 1 - t / (36 + random('l' + i) * 24);
-    if (life <= 0) return null;
-    const len = 10 + v * 1.4 * Math.exp(-t / 10);
-    const x = W_FULL / 2 + Math.cos(a) * (260 + dist);
-    const y = H_FULL / 2 + Math.sin(a) * (260 + dist);
-    return (
-      <line
-        key={i}
-        x1={x}
-        y1={y}
-        x2={x - Math.cos(a) * len}
-        y2={y - Math.sin(a) * len}
-        stroke={i % 3 ? Y : W}
-        strokeWidth={3 + random('w' + i) * 3}
-        strokeLinecap="round"
-        opacity={life}
-      />
-    );
-  });
-  return (
-    <AbsoluteFill>
-      <svg width={W_FULL} height={H_FULL}>{parts}</svg>
-    </AbsoluteFill>
-  );
-};
-
-const Flash = () => {
-  const f = useCurrentFrame();
-  const o = lerp(f, [T.impact - 4, T.impact, T.impact + 14], [0, 0.45, 0]);
-  return o > 0 ? <AbsoluteFill style={{ background: '#FFF6D8', opacity: o }} /> : null;
-};
-
 export const Intro = () => (
   <AbsoluteFill style={{ background: '#000' }}>
     <Background />
@@ -297,7 +265,5 @@ export const Intro = () => (
       <Ball />
     </CameraMotionBlur>
     <EmblemFront />
-    <Sparks />
-    <Flash />
   </AbsoluteFill>
 );
