@@ -349,6 +349,7 @@ ul, ol { padding: 0; list-style: none; }
 .player--t0 .player__avatar { width: 6.4rem; height: 6.4rem; font-size: 1.9rem; }
 .player__name { font-family: var(--display); font-weight: 700; font-size: var(--t-md); line-height: 1.15; }
 .player--t0 .player__name { font-size: var(--t-xl); }
+.player__nick { color: var(--mist); font-size: var(--t-sm); margin-top: .15rem; overflow-wrap: anywhere; }
 .player__role { color: var(--accent-text, var(--accent)); font-weight: 700; font-size: var(--t-sm); margin: .25rem 0 .8rem; }
 .player__about { color: var(--mist); font-size: .9375rem; line-height: 1.5; }
 .player__shine {

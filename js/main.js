@@ -95,7 +95,10 @@
         if (av.textContent.length > 2) av.classList.add('is-long');
         av.setAttribute('aria-hidden', 'true');
       }
-      card.append(av, h('h3', 'player__name', p.name), h('p', 'player__role', p.role), h('p', 'player__about', p.about), h('span', 'player__shine'));
+      const name = h('h3', 'player__name', p.name);
+      card.append(av, name);
+      if (p.nick) card.append(h('p', 'player__nick', '@' + p.nick));
+      card.append(h('p', 'player__role', p.role), h('p', 'player__about', p.about), h('span', 'player__shine'));
       row.append(card);
     });
     lineup.append(row);
