@@ -77,42 +77,50 @@ const Ball = () => {
   const { s, spin, op } = ballState(f);
   const size = BALL * s * camS.cam;
   if (size < 1) return null;
-  const cx = W_FULL / 2 + camS.sx + (256 - 256) * camS.cam;
+  const cx = W_FULL / 2 + camS.sx;
   const cy = H_FULL / 2 + camS.sy + (256 - camS.fy) * camS.cam;
+  // поки камера відкочується, м'яч стає таким, як у фінальному PSD:
+  // група «м'яч + внутрішня тінь» з прозорістю 35%, без додаткового затемнення
+  const settle = Easing.inOut(Easing.cubic);
+  const groupOp = lerp(f, [T.pull + 4, T.settle], [1, 0.35], settle);
+  const darkOp = lerp(f, [T.pull + 4, T.settle], [1, 0], settle);
+  const fill = { position: 'absolute', inset: 0, width: '100%', height: '100%' };
   return (
     <AbsoluteFill>
-      <Img
-        src={staticFile('ball.png')}
+      <div
         style={{
           position: 'absolute',
           width: size,
           height: size,
           left: cx - size / 2,
           top: cy - size / 2,
-          transform: `rotate(${spin}deg)`,
-          opacity: op,
+          opacity: op * groupOp,
+          isolation: 'isolate',
         }}
-      />
-      {/* затемнення 20% + внутрішня тінь по краю (з PSD), світло не обертається */}
-      <Img
-        src={staticFile('ball-shade.png')}
-        style={{ position: 'absolute', width: size, height: size, left: cx - size / 2, top: cy - size / 2, opacity: op }}
-      />
+      >
+        <Img src={staticFile('ball.png')} style={{ ...fill, transform: `rotate(${spin}deg)` }} />
+        {/* затемнення 20% під час польоту (як у попередній версії) */}
+        <div style={{ ...fill, borderRadius: '50%', background: 'rgba(0,0,0,0.2025)', opacity: darkOp }} />
+        {/* внутрішня тінь по краю з PSD — світло не обертається */}
+        <Img src={staticFile('ball-vignette.png')} style={fill} />
+      </div>
     </AbsoluteFill>
   );
 };
 
 // ---------- Фон ----------
-const Background = () => {
+const Background = ({ bg, glowOn }) => {
   const f = useCurrentFrame();
   const glow = lerp(f, [0, 24], [0, 0.07]) + lerp(f, [T.ballRush, T.peak, T.settle + 20], [0, 0.05, 0]);
   return (
-    <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(circle at 50% 50%, rgba(255,210,63,${glow}) 0%, rgba(255,210,63,0) 55%)`,
-        }}
-      />
+    <AbsoluteFill style={{ background: bg }}>
+      {glowOn && (
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 50% 50%, rgba(255,210,63,${glow}) 0%, rgba(255,210,63,0) 55%)`,
+          }}
+        />
+      )}
     </AbsoluteFill>
   );
 };
@@ -257,9 +265,10 @@ const EmblemFront = () => {
   );
 };
 
-export const Intro = () => (
-  <AbsoluteFill style={{ background: '#000' }}>
-    <Background />
+// bg — колір тла; glow — жовте сяйво за емблемою (вимкнене для хромакею)
+export const Intro = ({ bg = '#000', glow = true }) => (
+  <AbsoluteFill style={{ background: bg }}>
+    <Background bg={bg} glowOn={glow} />
     <EmblemBack />
     <CameraMotionBlur samples={8} shutterAngle={200}>
       <Ball />

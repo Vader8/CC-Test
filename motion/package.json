@@ -4,7 +4,8 @@
   "description": "Моушн-інтро лого UC RL (Remotion)",
   "scripts": {
     "studio": "remotion studio src/index.jsx",
-    "render": "remotion render src/index.jsx UCRLIntro out/ucrl-intro.mp4 --codec h264 --crf 16"
+    "render": "remotion render src/index.jsx UCRLIntro out/ucrl-intro.mp4 --codec h264 --crf 16",
+    "render:green": "remotion render src/index.jsx UCRLIntroGreen out/ucrl-intro-greenscreen.mp4 --codec h264 --crf 12"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.549",
