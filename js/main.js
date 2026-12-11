@@ -87,6 +87,8 @@
       if (p.photo) {
         const img = h('img');
         img.src = p.photo; img.alt = ''; img.loading = 'lazy';
+        img.width = img.height = 160;
+        av.classList.add('has-photo');
         av.append(img);
       } else {
         av.textContent = p.name.length <= 3 ? p.name : p.name.charAt(0);
