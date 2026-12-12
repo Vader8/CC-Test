@@ -46,10 +46,10 @@ jobs:
         run: |
           mkdir _site
           cd src
-          cp -r index.html links.html favicon.svg css js img vendor ../_site/
+          cp -r ./*.html favicon.svg css js img vendor ../_site/
           cd ../_site
           # Соцмережі потребують абсолютної адреси картинки-прев'ю
-          sed -i "s|content=\"img/og.png\"|content=\"${BASE_URL}/img/og.png\"|" index.html links.html
+          sed -i "s|content=\"img/og.png\"|content=\"${BASE_URL}/img/og.png\"|" ./*.html
           touch .nojekyll
           echo "Файли сайту:"; find . -type f | sort
 
