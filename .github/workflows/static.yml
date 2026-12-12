@@ -1,43 +1,63 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Публікація сайту UC RL на GitHub Pages.
+# На Pages іде лише сам сайт (список у кроці «Зібрати сайт»), без brand/, motion/, tools/ і .claude/.
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["claude/vigilant-brahmagupta-484puf"]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # Репозиторій у форматі SHA-256, а actions/checkout його не вміє,
+      # тому забираємо код звичайним git з потрібним форматом об'єктів.
+      - name: Checkout (SHA-256)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q src
+          cd src
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 -q origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='Зібрано з %H'
+
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
+
+      - name: Зібрати сайт
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          mkdir _site
+          cd src
+          cp -r index.html links.html favicon.svg css js img vendor ../_site/
+          cd ../_site
+          # Соцмережі потребують абсолютної адреси картинки-прев'ю
+          sed -i "s|content=\"img/og.png\"|content=\"${BASE_URL}/img/og.png\"|" index.html links.html
+          touch .nojekyll
+          echo "Файли сайту:"; find . -type f | sort
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: _site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
