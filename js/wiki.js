@@ -354,6 +354,74 @@
   const d = W.updated.split('-');
   $('#wkSource').textContent = 'Дані: ' + W.source + ', станом на ' + d[2] + '.' + d[1] + '.' + d[0] + '.';
 
+  /* ---------- Зала слави: гортання стрілками, мишею й коліщатком ---------- */
+  (function () {
+    const navBtns = $$('#wkFameNav .wk-arrow');
+    const step = () => {
+      const c = fame.firstElementChild;
+      return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(fame).columnGap) || 16) : 320;
+    };
+    const max = () => fame.scrollWidth - fame.clientWidth;
+    const sync = () => {
+      if (navBtns.length < 2) return;
+      navBtns[0].disabled = fame.scrollLeft <= 2;
+      navBtns[1].disabled = fame.scrollLeft >= max() - 2;
+    };
+    const go = dir => fame.scrollBy({ left: dir * step(), behavior: motion ? 'smooth' : 'auto' });
+    navBtns.forEach(b => b.addEventListener('click', () => go(+b.dataset.dir)));
+    fame.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+
+    // Коліщатко: вертикальний рух гортає стрічку, доки вона не дійде до краю, далі скролиться сторінка.
+    let wheelLock = 0;
+    fame.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const dir = Math.sign(e.deltaY);
+      if ((dir < 0 && fame.scrollLeft <= 2) || (dir > 0 && fame.scrollLeft >= max() - 2)) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now < wheelLock) return;
+      wheelLock = now + 380;
+      go(dir);
+    }, { passive: false });
+
+    // Перетягування мишею (на сенсорних екранах працює рідне гортання).
+    let drag = null, swallowClick = false;
+    fame.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { x: e.clientX, left: fame.scrollLeft, moved: false, id: e.pointerId };
+    });
+    fame.addEventListener('pointermove', e => {
+      if (!drag) return;
+      e.preventDefault();
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      if (!drag.moved) {
+        drag.moved = true; fame.classList.add('is-drag'); fame.setPointerCapture(drag.id);
+        const sel = getSelection(); if (sel) sel.removeAllRanges();
+      }
+      fame.scrollLeft = drag.left - dx;
+    });
+    const end = () => {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      if (!moved) return;
+      fame.classList.remove('is-drag');
+      swallowClick = true;
+      setTimeout(() => { swallowClick = false; }, 0);
+      const s = step();
+      fame.scrollTo({ left: Math.round(fame.scrollLeft / s) * s, behavior: motion ? 'smooth' : 'auto' });
+    };
+    fame.addEventListener('selectstart', e => { if (drag) e.preventDefault(); });
+    fame.addEventListener('pointerup', end);
+    fame.addEventListener('pointercancel', end);
+    fame.addEventListener('lostpointercapture', end);
+    // Не відкривати картку гравця, якщо це було перетягування.
+    fame.addEventListener('click', e => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
+
   /* ---------- Підсвітка за курсором ---------- */
   $$('.wk-ev, .wk-team, .wk-panel').forEach(el => {
     el.addEventListener('pointermove', e => {

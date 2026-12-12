@@ -30,6 +30,7 @@
   <a class="skip-link" href="#main">Перейти до змісту</a>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 3.5a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5.2 12.2L21 21"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -71,11 +72,17 @@
 
     <!-- Зала слави -->
     <section class="wk-block" id="fame" aria-labelledby="fameTitle">
-      <div class="wrap">
-        <h2 class="wk-block__title" id="fameTitle"><span>01</span>Зала слави</h2>
-        <p class="wk-block__lead">Подіуми всіх змагань ліги, від дуелей першого сезону до п'ятого.</p>
+      <div class="wrap wk-fame-head">
+        <div>
+          <h2 class="wk-block__title" id="fameTitle"><span>01</span>Зала слави</h2>
+          <p class="wk-block__lead">Подіуми всіх змагань ліги, від дуелей першого сезону до п'ятого.</p>
+        </div>
+        <div class="wk-fame-nav" id="wkFameNav">
+          <button class="wk-arrow wk-arrow--prev" type="button" data-dir="-1" aria-controls="wkFame" aria-label="Попередні змагання"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button class="wk-arrow" type="button" data-dir="1" aria-controls="wkFame" aria-label="Наступні змагання"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+        </div>
       </div>
-      <ol class="wk-fame" id="wkFame"></ol>
+      <ol class="wk-fame" id="wkFame" tabindex="0" aria-label="Змагання ліги, гортаються вбік"></ol>
     </section>
 
     <!-- Сезон 5 -->
