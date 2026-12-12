@@ -24,6 +24,7 @@ python3 -m http.server 8000
 ## Що всередині
 
 - `index.html` — розмітка головної сторінки
+- `wiki.html` — SLPK Wiki: зала слави, підсумки S5, команди й гравці. Дані в `js/wiki-data.js` генеруються командою `python3 tools/build-wiki.py` з експорту Discord-каналів `tools/data/slpk_export.json` (щоб оновити вікі — заміни експорт і перезапусти скрипт); стилі в `css/wiki.css`, логіка в `js/wiki.js`
 - `links.html` — сторінка з усіма посиланнями: YouTube, Telegram, Discord, сайти сезонів SLPK і партнери (посилання прописані прямо в розмітці; стилі в `css/links.css`, поведінка в `js/links.js`)
 - `css/style.css` — стилі
 - `js/emblem.js` — жива емблема: інтро (те саме, що у відео), стикування в навігацію, нахил за курсором, «удар» по м'ячу

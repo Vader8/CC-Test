@@ -34,14 +34,6 @@ window.UCRL = {
         ]
       },
       {
-        title: "SLPK Wiki",
-        channels: [
-          { type: "text", emoji: "🧭", name: "навігація", note: "Як влаштована вікі ліги" },
-          { type: "text", emoji: "👥", name: "wiki-команди-актуальні", note: "Склади команд сезону" },
-          { type: "text", emoji: "👤", name: "wiki-гравці", note: "Профілі гравців ліги" }
-        ]
-      },
-      {
         title: "Голосові",
         channels: [
           { type: "voice", name: "Трендiлка", limit: 99 },

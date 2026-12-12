@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLPK Wiki — сезони, команди й гравці</title>
+  <meta name="claude:search" content="Вікі ліги SLPK (Slow League Pana Karmana) української спільноти Rocket League UC RL у чорних і жовтих кольорах: зала слави з подіумами всіх сезонів S1–S5 і кубків, підсумкова таблиця п'ятого сезону на 24 команди, топ-10 бомбардирів, асистентів і голкіперів у вигляді жовтих смуг, картки актуальних команд з тегами і пошук по 69 гравцях з кар'єрою кожного у спливному вікні. Схоже на кіберспортивну статистику або сторінку турнірної ліги.">
+  <meta name="description" content="SLPK Wiki: історія всіх сезонів ліги, таблиця S5, лідери, команди та кар'єра кожного гравця.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="SLPK Wiki — сезони, команди й гравці">
+  <meta property="og:description" content="Зала слави, таблиця S5, лідери сезону та кар'єра кожного гравця ліги SLPK.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/wiki.css">
+  <script>
+    (function (d) {
+      d.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+    })(document.documentElement);
+  </script>
+</head>
+<body class="page-wiki">
+  <a class="skip-link" href="#main">Перейти до змісту</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 3.5a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5.2 12.2L21 21"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <!-- Плаваюча навігація -->
+  <header class="nav" id="nav">
+    <div class="nav__pill">
+      <a class="nav__logo" href="index.html" aria-label="UC RL, на головну">
+        <img class="nav__mark" src="favicon.svg" alt="" width="34" height="34">
+      </a>
+      <nav class="nav__links" aria-label="Розділи">
+        <a href="index.html#discord">Discord</a>
+        <a href="index.html#slpk">SLPK</a>
+        <a href="index.html#events">Івенти</a>
+        <a href="index.html#team">Команда</a>
+        <a class="nav__links-page nav__links-page--wiki" href="wiki.html" aria-current="page"><span>Wiki</span></a>
+        <a class="nav__links-page" href="links.html"><span>Посилання</span></a>
+      </nav>
+      <a class="nav__cta" href="https://discord.gg/T44QFGxjn" target="_blank" rel="noopener">Приєднатися</a>
+    </div>
+  </header>
+
+  <main id="main" class="wk">
+    <section class="wk-hero wrap" aria-labelledby="wkTitle">
+      <p class="wk-kicker" data-rise>SLPK Wiki</p>
+      <h1 class="wk-hero__title" id="wkTitle" data-rise>Літопис Slow&nbsp;League</h1>
+      <p class="wk-hero__lead" data-rise>Усі сезони ліги SLPK, команди й гравці в одному місці. Тисни на нік, щоб відкрити кар'єру гравця.</p>
+      <dl class="wk-kpis" id="wkKpis" data-rise></dl>
+      <nav class="wk-tabs" aria-label="Розділи вікі" data-rise>
+        <a href="#fame">Зала слави</a>
+        <a href="#season">Сезон 5</a>
+        <a href="#teams">Команди</a>
+        <a href="#players">Гравці</a>
+      </nav>
+    </section>
+
+    <noscript><p class="wrap wk-noscript">Вікі збирається з даних на льоту, тож для неї потрібен JavaScript.</p></noscript>
+
+    <!-- Зала слави -->
+    <section class="wk-block" id="fame" aria-labelledby="fameTitle">
+      <div class="wrap">
+        <h2 class="wk-block__title" id="fameTitle"><span>01</span>Зала слави</h2>
+        <p class="wk-block__lead">Подіуми всіх змагань ліги, від дуелей першого сезону до п'ятого.</p>
+      </div>
+      <ol class="wk-fame" id="wkFame"></ol>
+    </section>
+
+    <!-- Сезон 5 -->
+    <section class="wk-block wrap" id="season" aria-labelledby="seasonTitle">
+      <h2 class="wk-block__title" id="seasonTitle"><span>02</span>Сезон 5: підсумки</h2>
+      <div class="wk-season">
+        <div class="wk-panel">
+          <h3 class="wk-panel__title">Підсумкова таблиця</h3>
+          <ol class="wk-table" id="wkTable"></ol>
+        </div>
+        <div class="wk-panel wk-panel--leaders">
+          <h3 class="wk-panel__title">Топ-10 сезону</h3>
+          <div class="wk-switch" role="tablist" aria-label="Номінація" id="wkLeadTabs"></div>
+          <ol class="wk-bars" id="wkBars" role="tabpanel"></ol>
+          <p class="wk-panel__note">Місця з однаковим результатом ділять позицію.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Команди -->
+    <section class="wk-block wrap" id="teams" aria-labelledby="teamsTitle">
+      <h2 class="wk-block__title" id="teamsTitle"><span>03</span>Актуальні команди</h2>
+      <p class="wk-block__lead">Склади команд, що грали в останньому сезоні. «К» — капітан.</p>
+      <ul class="wk-teams" id="wkTeams"></ul>
+    </section>
+
+    <!-- Гравці -->
+    <section class="wk-block wrap" id="players" aria-labelledby="playersTitle">
+      <h2 class="wk-block__title" id="playersTitle"><span>04</span>Гравці</h2>
+      <div class="wk-toolbar">
+        <label class="wk-search">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="visually-hidden">Пошук гравця</span>
+          <input type="search" id="wkSearch" placeholder="Нік, команда або старий нік" autocomplete="off">
+        </label>
+        <div class="wk-filters" id="wkFilters" role="group" aria-label="Змагання"></div>
+      </div>
+      <p class="wk-count" id="wkCount" aria-live="polite"></p>
+      <ul class="wk-players" id="wkPlayers"></ul>
+    </section>
+
+    <p class="wrap wk-source" id="wkSource"></p>
+  </main>
+
+  <!-- Картка гравця -->
+  <dialog class="wk-dialog" id="wkDialog" aria-labelledby="wkDlgName">
+    <div class="wk-dialog__inner" id="wkDialogBody"></div>
+  </dialog>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p><strong>UC RL</strong>, Ukrainian Community of Rocket League</p>
+      <ul class="footer__social" aria-label="Ми в мережі">
+        <li><a href="https://www.youtube.com/@SLPK_UA" target="_blank" rel="noopener" aria-label="YouTube SLPK"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li>
+        <li><a href="https://t.me/SlowLeaguePANAKARMANA" target="_blank" rel="noopener" aria-label="Telegram SLPK"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a></li>
+        <li><a href="https://discord.gg/T44QFGxjn" target="_blank" rel="noopener" aria-label="Discord UC RL"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a></li>
+        <li><a class="footer__all" href="links.html">Усі посилання</a></li>
+      </ul>
+      <p class="footer__note">Неофіційний фанатський сайт. Rocket League є торговою маркою Psyonix LLC.</p>
+    </div>
+  </footer>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="js/wiki-data.js"></script>
+  <script src="js/wiki.js"></script>
+</body>
+</html>
