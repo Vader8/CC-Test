@@ -227,89 +227,89 @@ const HEX_TILE = [[0, 0], [HEX_W, 0], [HEX_W / 2, 1.5 * HEX_R], [0, 3 * HEX_R], 
   .map(([x, y]) => hexPath(x, y, HEX_R))
   .join(' ');
 
-// ---------- Етап 2: закритий екран (чорне тло, гекс-підлога арени, світло) ----------
+// ---------- Етап 2: закритий екран ----------
+// Геометрія (чорне тло і шари, що розходяться) — у розмитті в русі.
 const Cover = () => {
   const f = useCurrentFrame();
   if (f < T.cover0 - 0.001) return null;
   if (f > GAP_YELLOW[1]) return null;
   const opening = f >= T.open;
-  const gb = gap(f, ...GAP_BLACK);
-  const [sx, sy] = shake(f);
-  // світло: м'яке сяйво з центру + кільцева хвиля від удару
-  const glowI = lerp(f, [T.cover0, T.impact], [0.15, 0.55]) + 0.45 * decay(f, T.impact, 10);
-  const wave = lerp(f, [T.impact, T.impact + 30], [60, 1700], Easing.out(Easing.cubic));
-  const waveI = f < T.impact ? 0 : lerp(f, [T.impact, T.impact + 30], [1, 0.15]);
-  const R = 1800;
-  const ws = (d) => Math.min(1, Math.max(0, (wave + d) / R));
-  const ids = { hex: uid('hex', f), m: uid('hexm', f), g: uid('hexg', f), w: uid('hexw', f), clip: uid('cov', f), glow: uid('glow', f) };
+  const clip = uid('cov', f);
   return (
     <AbsoluteFill>
       <svg width={WF} height={HF}>
-        <defs>
-          <pattern id={ids.hex} width={HEX_W} height={3 * HEX_R} patternUnits="userSpaceOnUse" patternTransform={`translate(${CX + sx} ${CY + sy})`}>
-            <path d={HEX_TILE} fill="none" stroke={Y} strokeWidth={1.6} />
-          </pattern>
-          <radialGradient id={ids.g} cx={CX} cy={CY} r={900} gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#fff" stopOpacity={0.5} />
-            <stop offset="1" stopColor="#fff" stopOpacity={0} />
-          </radialGradient>
-          <radialGradient id={ids.w} cx={CX} cy={CY} r={R} gradientUnits="userSpaceOnUse">
-            <stop offset={ws(-150)} stopColor="#fff" stopOpacity={0} />
-            <stop offset={ws(0)} stopColor="#fff" stopOpacity={1} />
-            <stop offset={ws(60)} stopColor="#fff" stopOpacity={0} />
-          </radialGradient>
-          <mask id={ids.m} maskUnits="userSpaceOnUse" x={0} y={0} width={WF} height={HF}>
-            <rect width={WF} height={HF} fill="#000" />
-            <rect width={WF} height={HF} fill={`url(#${ids.g})`} opacity={glowI} />
-            <rect width={WF} height={HF} fill={`url(#${ids.w})`} opacity={waveI} />
-          </mask>
-          <radialGradient id={ids.glow} cx={CX + sx} cy={CY + sy} r={720} gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor={Y} stopOpacity={0.2 * glowI} />
-            <stop offset="1" stopColor={Y} stopOpacity={0} />
-          </radialGradient>
-          {opening && (
-            <clipPath id={ids.clip}>
-              <Halves g={gb} />
+        {opening && (
+          <defs>
+            <clipPath id={clip}>
+              <Halves g={gap(f, ...GAP_BLACK)} />
             </clipPath>
-          )}
-        </defs>
+          </defs>
+        )}
         {opening && (
           <>
             <Halves g={gap(f, ...GAP_YELLOW)} fill={Y} />
             <Halves g={gap(f, ...GAP_CREAM)} fill={W} />
           </>
         )}
-        <g clipPath={opening ? `url(#${ids.clip})` : undefined}>
-          <rect width={WF} height={HF} fill={K} />
-          <rect width={WF} height={HF} fill={`url(#${ids.glow})`} />
-          <rect width={WF} height={HF} fill={`url(#${ids.hex})`} mask={`url(#${ids.m})`} opacity={0.6} />
-        </g>
+        <rect width={WF} height={HF} fill={K} clipPath={opening ? `url(#${clip})` : undefined} />
       </svg>
     </AbsoluteFill>
   );
 };
 
-// Плівкове зерно на закритому екрані (поза розмиттям у русі — інакше дорого)
-const Grain = () => {
+// Світло на закритому екрані: сяйво, гекс-підлога арени з хвилею від удару, плівкове зерно.
+// Поза розмиттям у русі: слабкі градієнти, складені з 1/N-прозорих підкадрів, дають кольорові кільця.
+const CoverLight = () => {
   const f = useCurrentFrame();
   if (f < T.cover0 || f > GAP_BLACK[1]) return null;
   const opening = f >= T.open;
-  const clip = `grain-clip-${f}`;
+  const [sx, sy] = shake(f);
+  const glowI = lerp(f, [T.cover0, T.impact], [0.15, 0.55]) + 0.45 * decay(f, T.impact, 10);
+  const wave = lerp(f, [T.impact, T.impact + 30], [60, 1700], Easing.out(Easing.cubic));
+  const waveI = f < T.impact ? 0 : lerp(f, [T.impact, T.impact + 30], [1, 0.15]);
+  const R = 1800;
+  const ws = (d) => Math.min(1, Math.max(0, (wave + d) / R));
+  const id = (n) => `cl-${n}-${f}`;
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
       <svg width={WF} height={HF}>
         <defs>
-          <filter id={`grain-${f}`} x="0" y="0" width="100%" height="100%">
+          <pattern id={id('hex')} width={HEX_W} height={3 * HEX_R} patternUnits="userSpaceOnUse" patternTransform={`translate(${CX + sx} ${CY + sy})`}>
+            <path d={HEX_TILE} fill="none" stroke={Y} strokeWidth={1.6} />
+          </pattern>
+          <radialGradient id={id('g')} cx={CX} cy={CY} r={900} gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.5} />
+            <stop offset="1" stopColor="#fff" stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={id('w')} cx={CX} cy={CY} r={R} gradientUnits="userSpaceOnUse">
+            <stop offset={ws(-150)} stopColor="#fff" stopOpacity={0} />
+            <stop offset={ws(0)} stopColor="#fff" stopOpacity={1} />
+            <stop offset={ws(60)} stopColor="#fff" stopOpacity={0} />
+          </radialGradient>
+          <mask id={id('m')} maskUnits="userSpaceOnUse" x={0} y={0} width={WF} height={HF}>
+            <rect width={WF} height={HF} fill="#000" />
+            <rect width={WF} height={HF} fill={`url(#${id('g')})`} opacity={glowI} />
+            <rect width={WF} height={HF} fill={`url(#${id('w')})`} opacity={waveI} />
+          </mask>
+          <radialGradient id={id('glow')} cx={CX + sx} cy={CY + sy} r={720} gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor={Y} stopOpacity={0.2 * glowI} />
+            <stop offset="1" stopColor={Y} stopOpacity={0} />
+          </radialGradient>
+          <filter id={id('grain')} x="0" y="0" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={f} stitchTiles="stitch" />
             <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0" />
           </filter>
           {opening && (
-            <clipPath id={clip}>
+            <clipPath id={id('clip')}>
               <Halves g={gap(f, ...GAP_BLACK)} />
             </clipPath>
           )}
         </defs>
-        <rect width={WF} height={HF} filter={`url(#grain-${f})`} clipPath={opening ? `url(#${clip})` : undefined} />
+        <g clipPath={opening ? `url(#${id('clip')})` : undefined}>
+          <rect width={WF} height={HF} fill={`url(#${id('glow')})`} />
+          <rect width={WF} height={HF} fill={`url(#${id('hex')})`} mask={`url(#${id('m')})`} opacity={0.6} />
+          <rect width={WF} height={HF} filter={`url(#${id('grain')})`} />
+        </g>
       </svg>
     </AbsoluteFill>
   );
@@ -553,7 +553,7 @@ export const Stinger = ({ bg = 'transparent', sound = true }) => (
       <BallRun />
       <Cover />
     </CameraMotionBlur>
-    <Grain />
+    <CoverLight />
     <CameraMotionBlur samples={8} shutterAngle={220}>
       <Shockwave />
       <Emblem />
