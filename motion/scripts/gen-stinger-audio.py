@@ -1,180 +1,312 @@
 #!/usr/bin/env python3
-"""Звук для стінгера UC RL: синтез без сторонніх бібліотек (лише стандартна бібліотека Python).
+"""Звук для стінгера UC RL: тональний саунд-дизайн (NumPy + SciPy + Pedalboard від Spotify).
 
-Таймінги збігаються з кадрами у src/Stinger.jsx (60 fps):
-  0.00–0.47 с  свист м'яча на бусті (зліва направо)
-  0.38–0.63 с  «втягування» перед ударом (емблема летить із камери)
-  0.633 с      удар емблеми (кадр 38): саб-бум, клац, металевий дзвін
-  0.80–0.90 с  розсічення кадру (лінія зліва направо)
-  0.90–1.67 с  виліт шарів
-Запуск: python3 scripts/gen-stinger-audio.py  →  public/stinger.wav
+Шари прив'язані до кадрів у src/Stinger.jsx (60 fps, 100 кадрів = 1.667 с):
+  0.00–0.55 с  рев бусту: м'яч пролітає повз (ефект Доплера, найближче на кадрі 13), зліва направо
+  0.38–0.63 с  «вдих»: зворотний реверб удару + тональний райзер (емблема летить із камери)
+  0.633 с      удар (кадр 38): саб-гул, панч, дзвін м'яча, акорд ре-мінор із ревербом
+  0.80–0.88 с  розсічення (кадри 48–53): металевий «шінг» + швидкий тональний «зіп», зліва направо
+  0.90–1.67 с  виліт шарів (кадри 54 і 59): низьке «вжух» з падінням висоти, широке стерео
+
+Запуск (з папки motion):
+  python3 -m venv .venv && .venv/bin/pip install -r requirements-audio.txt
+  .venv/bin/python scripts/gen-stinger-audio.py   →  public/stinger.wav
 """
-import math
 import os
-import random
-import struct
-import wave
+
+import numpy as np
+from pedalboard import (
+    Compressor,
+    Distortion,
+    HighpassFilter,
+    HighShelfFilter,
+    LadderFilter,
+    Limiter,
+    LowShelfFilter,
+    LowpassFilter,
+    Pedalboard,
+    Reverb,
+)
+from scipy import signal
+from scipy.io import wavfile
 
 SR = 48000
-DUR = 100 / 60
-N = int(SR * DUR)
 FPS = 60
-T_IMPACT = 38 / FPS
-T_SLASH = 48 / FPS
-T_OUT = 54 / FPS
-
-rng = random.Random(1991)
-noise_l = [rng.uniform(-1, 1) for _ in range(N)]
-noise_r = [rng.uniform(-1, 1) for _ in range(N)]
-noise_m = [rng.uniform(-1, 1) for _ in range(N)]
-
-L = [0.0] * N
-R = [0.0] * N
+DUR = 100 / FPS
+N = int(round(SR * DUR))
 
 
-class Biquad:
-    """RBJ-фільтр зі змінною частотою (коефіцієнти перераховуються на кожному семплі)."""
-
-    def __init__(self, kind):
-        self.kind = kind
-        self.x1 = self.x2 = self.y1 = self.y2 = 0.0
-
-    def __call__(self, x, f, q):
-        f = min(max(f, 10.0), SR * 0.45)
-        w0 = 2 * math.pi * f / SR
-        cw, sw = math.cos(w0), math.sin(w0)
-        a = sw / (2 * q)
-        if self.kind == 'bp':
-            b0, b1, b2 = a, 0.0, -a
-        elif self.kind == 'hp':
-            b0, b1, b2 = (1 + cw) / 2, -(1 + cw), (1 + cw) / 2
-        else:  # lp
-            b0, b1, b2 = (1 - cw) / 2, 1 - cw, (1 - cw) / 2
-        a0, a1, a2 = 1 + a, -2 * cw, 1 - a
-        y = (b0 * x + b1 * self.x1 + b2 * self.x2 - a1 * self.y1 - a2 * self.y2) / a0
-        self.x2, self.x1 = self.x1, x
-        self.y2, self.y1 = self.y1, y
-        return y
+def fr(frame):
+    return frame / FPS
 
 
-def pan_gains(p):
-    """p від -1 (ліво) до 1 (право), рівнопотужне панорамування."""
-    a = (p + 1) * math.pi / 4
-    return math.cos(a), math.sin(a)
+T_PASS = fr(13)  # м'яч найближче до камери
+T_SLAM = fr(23)  # емблема вилітає з камери
+T_HIT = fr(38)  # удар
+T_SLASH = fr(48)  # лінія розсікає кадр
+T_SLASH1 = fr(53)
+T_OPEN = fr(54)  # розходиться чорний шар
+T_OPEN2 = fr(59)  # розходиться жовтий шар
+
+rng = np.random.default_rng(1991)
+LPF24 = LadderFilter.Mode.LPF24
+LPF12 = LadderFilter.Mode.LPF12
 
 
-def span(t0, t1):
-    return range(max(0, int(t0 * SR)), min(N, int(t1 * SR)))
+# ---------- Будівельні блоки ----------
+def tt(n):
+    return np.arange(n) / SR
 
 
-# 1. Свист м'яча: смуговий шум 280 → 3400 Гц, наростає, панорама зліва направо
-bl, br, rum = Biquad('bp'), Biquad('bp'), Biquad('lp')
-for i in span(0, 0.58):
-    t = i / SR
-    p = min(t / 0.47, 1.0)
-    f = 280 * (3400 / 280) ** (p ** 1.4)
-    env = p ** 2.4 if t < 0.47 else math.exp(-(t - 0.47) / 0.035)
-    gl, gr = pan_gains(-0.85 + 1.7 * p)
-    low = rum(noise_m[i], 180 + 220 * p, 0.7) * 0.9
-    L[i] += (bl(noise_l[i], f, 1.3) * 1.6 + low) * env * gl * 0.9
-    R[i] += (br(noise_r[i], f * 1.03, 1.3) * 1.6 + low) * env * gr * 0.9
-
-# 2. Втягування перед ударом: верхній шум, що різко наростає й обривається
-hl, hr = Biquad('hp'), Biquad('hp')
-for i in span(0.38, T_IMPACT):
-    t = i / SR
-    p = (t - 0.38) / (T_IMPACT - 0.38)
-    env = p ** 3.2 * 0.55
-    L[i] += hl(noise_l[i], 2500 + 3000 * p, 0.7) * env
-    R[i] += hr(noise_r[i], 2600 + 3000 * p, 0.7) * env
-
-# 3. Удар: саб-бум зі спадом частоти, клац, тіло, металевий «дзвін» м'яча
-ph = 0.0
-cl, body = Biquad('hp'), Biquad('bp')
-for i in span(T_IMPACT, DUR):
-    tau = i / SR - T_IMPACT
-    f = 36 + 74 * math.exp(-tau / 0.055)
-    ph += 2 * math.pi * f / SR
-    att = min(1.0, tau / 0.002)
-    boom = math.tanh(1.8 * math.sin(ph)) * math.exp(-tau / 0.34) * att * 0.95
-    click = cl(noise_m[i], 2200, 0.7) * math.exp(-tau / 0.004) * 1.4
-    thud = body(noise_m[i], 950, 0.8) * math.exp(-tau / 0.085) * 1.3
-    ring_l = (math.sin(2 * math.pi * 1046 * tau) * 0.5 + math.sin(2 * math.pi * 1571 * tau) * 0.35
-              + math.sin(2 * math.pi * 2637 * tau) * 0.2) * math.exp(-tau / 0.2) * 0.11
-    ring_r = (math.sin(2 * math.pi * 1049 * tau) * 0.5 + math.sin(2 * math.pi * 1566 * tau) * 0.35
-              + math.sin(2 * math.pi * 2641 * tau) * 0.2) * math.exp(-tau / 0.2) * 0.11
-    L[i] += boom + click + thud + ring_l
-    R[i] += boom + click + thud + ring_r
-
-# 4. Розсічення: швидкий «вжух» угору по частоті + металевий призвук, зліва направо
-sl, sr_ = Biquad('bp'), Biquad('bp')
-for i in span(T_SLASH, T_SLASH + 0.28):
-    tau = i / SR - T_SLASH
-    p = min(tau / 0.1, 1.0)
-    f = 1800 * (9000 / 1800) ** p
-    env = min(1.0, tau / 0.006) * (math.exp(-(tau - 0.1) / 0.05) if tau > 0.1 else 1.0) * 0.55
-    shing = (math.sin(2 * math.pi * 3150 * tau) * 0.6 + math.sin(2 * math.pi * 4720 * tau) * 0.4) \
-        * math.exp(-tau / 0.09) * 0.07
-    gl, gr = pan_gains(-0.7 + 1.4 * p)
-    L[i] += (sl(noise_l[i], f, 2.0) * 1.8 * env + shing) * gl
-    R[i] += (sr_(noise_r[i], f, 2.0) * 1.8 * env + shing) * gr
-
-# 5. Виліт шарів: широкий стерео-свист 2600 → 320 Гц
-ol, orr, orum = Biquad('bp'), Biquad('bp'), Biquad('lp')
-for i in span(T_OUT, DUR):
-    tau = i / SR - T_OUT
-    p = min(tau / 0.5, 1.0)
-    f = 2600 * (320 / 2600) ** (p ** 0.8)
-    env = min(1.0, tau / 0.045) * math.exp(-tau / 0.24) * 0.95
-    low = orum(noise_m[i], 260, 0.7) * 0.7
-    L[i] += (ol(noise_l[i], f, 1.1) * 1.6 + low) * env
-    R[i] += (orr(noise_r[i], f * 0.97, 1.1) * 1.6 + low) * env
+def secs(s):
+    return int(round(s * SR))
 
 
-# 6. Простір: невеликий ревер Шредера (4 гребінчасті + 2 all-pass)
-def reverb(x, combs=(1557, 1617, 1491, 1422), aps=(225, 556), fb=0.78, damp=0.3):
-    out = [0.0] * len(x)
-    for d in combs:
-        buf = [0.0] * d
-        idx, lp = 0, 0.0
-        for i, s in enumerate(x):
-            y = buf[idx]
-            lp = y * (1 - damp) + lp * damp
-            buf[idx] = s + lp * fb
-            idx = (idx + 1) % d
-            out[i] += y * 0.25
-    for d in aps:
-        buf = [0.0] * d
-        idx = 0
-        for i in range(len(out)):
-            b = buf[idx]
-            y = -out[i] + b
-            buf[idx] = out[i] + b * 0.5
-            idx = (idx + 1) % d
-            out[i] = y
+def cents(c):
+    return 2 ** (c / 1200)
+
+
+def phase(freq, p0=0.0):
+    return np.cumsum(freq) / SR + p0
+
+
+def sine(freq, p0=0.0):
+    return np.sin(2 * np.pi * phase(freq, p0))
+
+
+def saw(freq, p0=0.0):
+    """Пилка без аліасингу (polyBLEP)."""
+    ph = phase(freq, p0) % 1.0
+    dt = np.clip(np.asarray(freq, dtype=float) / SR, 1e-7, 0.5)
+    dt = np.broadcast_to(dt, ph.shape)
+    y = 2 * ph - 1
+    m = ph < dt
+    x = ph[m] / dt[m]
+    y[m] -= x + x - x * x - 1
+    m = ph > 1 - dt
+    x = (ph[m] - 1) / dt[m]
+    y[m] -= x * x + x + x + 1
+    return y
+
+
+def supersaw(freq, detunes, seed):
+    r = np.random.default_rng(seed)
+    return sum(saw(freq * cents(c), r.random()) for c in detunes) / len(detunes)
+
+
+def ladder(x, cutoff, mode=LPF24, res=0.15, drive=1.0, block=64):
+    """Муг-фільтр зі змінною частотою зрізу (cutoff — масив на кожен семпл)."""
+    cutoff = np.broadcast_to(np.asarray(cutoff, dtype=float), x.shape)
+    lf = LadderFilter(mode=mode, cutoff_hz=float(cutoff[0]), resonance=res, drive=drive)
+    out = np.zeros(len(x), dtype=np.float32)
+    for i in range(0, len(x), block):
+        lf.cutoff_hz = float(np.clip(cutoff[i], 20, SR * 0.45))
+        chunk = x[i:i + block].astype(np.float32)[None, :]
+        y = lf.process(chunk, SR, reset=(i == 0))[0]
+        out[i:i + len(y)] = y
     return out
 
 
-wl = reverb(L)
-wr = reverb(R, combs=(1580, 1640, 1514, 1445))
-L = [d + w * 0.22 for d, w in zip(L, wl)]
-R = [d + w * 0.22 for d, w in zip(R, wr)]
+def bandpass(x, lo, hi, order=4):
+    sos = signal.butter(order, [lo, hi], btype='band', fs=SR, output='sos')
+    return signal.sosfilt(sos, x)
 
-# 7. Мастер: м'яке обмеження, нормалізація до -1 дБ, згасання в кінці
-L = [math.tanh(s * 1.15) for s in L]
-R = [math.tanh(s * 1.15) for s in R]
-peak = max(max(abs(s) for s in L), max(abs(s) for s in R)) or 1.0
-g = 0.89 / peak
-fade = int(0.08 * SR)
-frames = bytearray()
-for i in range(N):
-    k = g * (min(1.0, (N - 1 - i) / fade))
-    frames += struct.pack('<hh', int(L[i] * k * 32767), int(R[i] * k * 32767))
 
-out = os.path.join(os.path.dirname(__file__), '..', 'public', 'stinger.wav')
-with wave.open(out, 'wb') as w:
-    w.setnchannels(2)
-    w.setsampwidth(2)
-    w.setframerate(SR)
-    w.writeframes(bytes(frames))
-print('stinger.wav', DUR, 's, peak gain', round(g, 3))
+def lowpass(x, hi, order=4):
+    sos = signal.butter(order, hi, btype='low', fs=SR, output='sos')
+    return signal.sosfilt(sos, x)
+
+
+def ar(n, attack, tau):
+    """Огинаюча: лінійна атака, експоненційний спад."""
+    t = tt(n)
+    return np.minimum(1.0, t / max(attack, 1e-5)) * np.exp(-np.maximum(0.0, t - attack) / tau)
+
+
+def fades(x, fin=0.004, fout=0.03):
+    n = x.shape[-1]
+    a, b = secs(fin), secs(fout)
+    e = np.ones(n)
+    if a:
+        e[:a] = np.linspace(0, 1, a)
+    if b:
+        e[-b:] *= np.linspace(1, 0, b) ** 2
+    return x * e
+
+
+def stereo(m, pan=0.0):
+    """Моно → стерео з рівнопотужною панорамою (pan від -1 до 1, може бути масивом)."""
+    a = (np.asarray(pan) + 1) * np.pi / 4
+    return np.vstack([m * np.cos(a), m * np.sin(a)]) * np.sqrt(2)
+
+
+def run(board, x, tail=0.0):
+    x = np.atleast_2d(x).astype(np.float32)
+    if tail:
+        x = np.concatenate([x, np.zeros((x.shape[0], secs(tail)), np.float32)], axis=1)
+    return board(x, SR)
+
+
+def peak_to(x, db):
+    p = np.max(np.abs(x)) or 1.0
+    return x * (10 ** (db / 20) / p)
+
+
+MIX = np.zeros((2, N + SR))
+
+
+def add(x, t0, db):
+    x = np.atleast_2d(x)
+    if x.shape[0] == 1:
+        x = stereo(x[0])
+    x = fades(peak_to(x, db), 0.002, 0.04)
+    i0 = secs(t0)
+    n = min(x.shape[1], MIX.shape[1] - i0)
+    MIX[:, i0:i0 + n] += x[:, :n]
+
+
+# ---------- 1. Рев бусту: м'яч пролітає повз ----------
+def boost_pass():
+    n = secs(0.6)
+    t = tt(n)
+    v, d, c = 72.0, 3.2, 343.0  # швидкість, відстань до камери, швидкість звуку
+    x = v * (t - T_PASS)
+    r = np.hypot(x, d)
+    dop = c / (c + v * x / r)  # Доплер: вище при наближенні, нижче при віддаленні
+    prox = d / r
+    f0 = 146.83  # ре малої октави — «двигун»
+    eng = supersaw(f0 * dop, (-14, -6, 5, 12), 1) + 0.55 * supersaw(2 * f0 * dop, (-7, 8), 2)
+    eng += 0.7 * sine(0.5 * f0 * dop)
+    flame = ladder(rng.standard_normal(n), 300 + 1400 * prox, LPF12) * 0.3  # темний рев полум'я, без шипіння
+    y = Pedalboard([Distortion(drive_db=13)])(((eng + flame) * 0.5).astype(np.float32)[None, :], SR)[0]
+    y = ladder(y, 420 + 5600 * prox ** 1.4, LPF24, res=0.25)  # повітря глушить верх, коли м'яч далеко
+    y *= prox ** 1.15
+    y = fades(y, 0.05, 0.08)
+    return stereo(y, np.clip(x / r, -1, 1) * 0.85)
+
+
+# ---------- 3. Удар (будується раніше, бо з нього робиться «вдих») ----------
+CHORD = (146.83, 220.0, 293.66, 349.23)  # ре-мінор: D3 A3 D4 F4 (низ тримає саб-гул)
+
+
+def braam(n, seed):
+    t = tt(n)
+    osc = sum(supersaw(np.full(n, f), (-9, 0, 8), seed + k) for k, f in enumerate(CHORD)) / len(CHORD)
+    osc += 0.35 * sine(np.full(n, CHORD[0] / 2))
+    cut = 300 + 3800 * np.minimum(1, t / 0.012) * np.exp(-t / 0.22) + 500 * np.exp(-t / 0.9)
+    y = ladder(osc, cut, LPF24, res=0.25, drive=1.6)
+    y = np.tanh(2.2 * y / (np.max(np.abs(y)) or 1))  # насичення: обертони в середині, акорд чути на малих динаміках
+    return y * ar(n, 0.006, 0.42)
+
+
+def impact():
+    n = secs(1.15)
+    t = tt(n)
+    sub = sine(31 + 44 * np.exp(-t / 0.08)) * ar(n, 0.003, 0.5)
+    sub = np.tanh(1.7 * sub) / np.tanh(1.7)  # гармоніки, щоб удар чути і на колонках ноутбука
+    punch = sine(52 + 190 * np.exp(-t / 0.02)) * ar(n, 0.001, 0.09)
+    punch = np.tanh(2.4 * punch)
+    click = bandpass(rng.standard_normal(n), 1200, 5000) * ar(n, 0.0005, 0.004)
+    # «дзвін» м'яча: модальний синтез — негармонічні обертони з різним згасанням
+    modes = ((330, 1.0, 0.32), (521, 0.6, 0.24), (763, 0.42, 0.17), (1046, 0.28, 0.12), (1459, 0.18, 0.08))
+    bonk_l = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in modes)
+    bonk_r = sum(a * np.sin(2 * np.pi * f * 1.003 * t + 0.3) * np.exp(-t / d) for f, a, d in modes)
+    att = np.minimum(1, t / 0.0015)
+    chord = np.vstack([braam(n, 10), braam(n, 20)])  # різні розстроювання ліворуч і праворуч — ширина
+    body = (
+        peak_to(stereo(punch), -5)
+        + peak_to(stereo(click), -18)
+        + peak_to(np.vstack([bonk_l, bonk_r]) * att, -8)
+        + peak_to(chord, -2)
+    )
+    body = run(Pedalboard([Reverb(room_size=0.82, damping=0.45, wet_level=0.3, dry_level=0.85, width=1.0)]), body)[:, :n]
+    return body, sub, peak_to(chord, -2)
+
+
+# ---------- 2. «Вдих» перед ударом ----------
+def inhale(chord):
+    # зворотний реверб: хвіст удару, розвернутий у часі, закінчується точно на ударі
+    head = chord[:, :secs(0.35)]
+    wet = run(Pedalboard([Reverb(room_size=0.95, damping=0.35, wet_level=1.0, dry_level=0.0, width=1.0)]), head, tail=1.2)
+    rev = wet[:, ::-1]
+    L = secs(T_HIT - T_SLAM + 0.04)
+    rev = rev[:, -L:] * (np.linspace(0, 1, L) ** 2.2)
+    # тональний райзер: тиха пилка, що піднімається і відкривається фільтром
+    n = L
+    t = tt(n)
+    p = t / t[-1]
+    f = 110 * 2 ** (2.0 * p ** 1.6)
+    ris = supersaw(f, (-10, 0, 10), 30)
+    ris = ladder(ris, 400 + 3600 * p ** 2, LPF24, res=0.3) * p ** 2.5
+    return rev, stereo(ris)
+
+
+# ---------- 4. Розсічення ----------
+def slash():
+    n = secs(0.45)
+    t = tt(n)
+    fc = 1046 * (1 + 0.05 * (1 - np.exp(-t / 0.04)))
+    idx = 4.5 * np.exp(-t / 0.05) + 0.35
+    shing = np.sin(2 * np.pi * phase(fc) + idx * np.sin(2 * np.pi * phase(fc * 1.414)))
+    shing += 0.45 * np.sin(2 * np.pi * phase(fc * 1.5) + 0.6 * idx * np.sin(2 * np.pi * phase(fc * 2.13)))
+    shing *= ar(n, 0.0015, 0.085)
+    shing = lowpass(shing, 5000)
+    dur = T_SLASH1 - T_SLASH
+    zf = 380 * (2600 / 380) ** np.clip(t / dur, 0, 1)
+    zip_ = sine(zf) * np.sin(np.pi * np.clip(t / (dur + 0.02), 0, 1)) ** 2
+    pan = np.clip(-0.75 + 1.5 * t / dur, -0.75, 0.75)
+    y = peak_to(stereo(shing, pan), -5) + peak_to(stereo(zip_, pan), -6)
+    return run(Pedalboard([Reverb(room_size=0.35, damping=0.7, wet_level=0.12, dry_level=0.95, width=1.0)]), y)[:, :n]
+
+
+# ---------- 5. Виліт шарів ----------
+def whoosh(seed, f0, length):
+    n = secs(length)
+    t = tt(n)
+    f = f0 * 2 ** (-1.0 * (1 - np.exp(-t / 0.22)))  # падіння на октаву
+    chans = []
+    for side, det in ((0, (-16, -4, 9)), (1, (-9, 5, 15))):
+        o = supersaw(f, det, seed + side) + 0.3 * sine(f / 2)
+        air = ladder(rng.standard_normal(n), 2200 * np.exp(-t / 0.18) + 300, LPF12) * 0.3
+        cut = 480 + 3600 * np.exp(-t / 0.18) * np.minimum(1, t / 0.035)
+        chans.append(ladder(o + air, cut, LPF24, res=0.18))
+    return np.vstack(chans) * ar(n, 0.045, 0.28)
+
+
+def opening():
+    a = whoosh(40, 98, 0.75)
+    b = whoosh(50, 131, 0.6)
+    out = np.zeros((2, secs(0.75)))
+    out += peak_to(a, -2)
+    i = secs(T_OPEN2 - T_OPEN)
+    out[:, i:i + b.shape[1]] += peak_to(b, -7)[:, :out.shape[1] - i]
+    return run(Pedalboard([Reverb(room_size=0.7, damping=0.5, wet_level=0.18, dry_level=0.9, width=1.0)]), out)[:, :out.shape[1]]
+
+
+# ---------- Зведення ----------
+hit_body, hit_sub, hit_chord = impact()
+rev, ris = inhale(hit_chord)
+
+add(boost_pass(), 0.0, -4)
+add(rev, T_HIT - rev.shape[1] / SR, -7)
+add(ris, T_HIT - ris.shape[1] / SR, -13)
+add(hit_body, T_HIT, -2)
+add(stereo(hit_sub), T_HIT, -7)
+add(slash(), T_SLASH, -8)
+add(opening(), T_OPEN, -5)
+
+master = Pedalboard([
+    HighpassFilter(cutoff_frequency_hz=28),
+    LowShelfFilter(cutoff_frequency_hz=110, gain_db=-3),
+    Compressor(threshold_db=-14, ratio=2.5, attack_ms=6, release_ms=150),
+    HighShelfFilter(cutoff_frequency_hz=7500, gain_db=-4),
+    LowpassFilter(cutoff_frequency_hz=15000),
+    Limiter(threshold_db=-1.5, release_ms=90),
+])
+out = run(master, peak_to(MIX, -3))[:, :N]
+out = fades(out, 0.003, 0.07)
+out = peak_to(out, -1.0)
+
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'stinger.wav')
+wavfile.write(path, SR, (out.T * 32767).astype(np.int16))
+print('stinger.wav', round(DUR, 3), 's')

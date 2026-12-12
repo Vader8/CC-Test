@@ -18,7 +18,7 @@ description: Дизайн-система та стилістика сайту UC
 
 ## Робочі правила проєкту
 
-1. **Нові плагіни, бібліотеки, сервіси — лише після дозволу користувача.** Уже дозволено: GSAP 3 + ScrollTrigger, Lenis, Playwright (перевірки), Remotion (відео), psd-tools/Pillow (картинки), frontend-design skill. Іконки брендів (YouTube, Telegram, Discord) — інлайн SVG із Simple Icons, без підключення бібліотеки.
+1. **Нові плагіни, бібліотеки, сервіси — лише після дозволу користувача.** Уже дозволено: GSAP 3 + ScrollTrigger, Lenis, Playwright (перевірки), Remotion (відео), psd-tools/Pillow (картинки), NumPy + SciPy + Pedalboard (саунд-дизайн, у `motion/.venv`), frontend-design skill. Іконки брендів (YouTube, Telegram, Discord) — інлайн SVG із Simple Icons, без підключення бібліотеки.
 2. **Чистий HTML/CSS/JS, без збірки.** Бібліотеки лежать у `vendor/` (CDN jsdelivr у середовищі заблокований). Нові скрипти — звичайні `<script src>` у кінці `body`.
 3. **Дані окремо від розмітки.** Команда, канали Discord, SLPK, івенти, запрошення — у `js/data.js` (`window.UCRL`), рендер у `js/main.js` через помічник `h(tag, cls, text)` (тільки `textContent`, без `innerHTML` з даних). Статичні сторінки на кшталт `links.html` можуть мати посилання прямо в розмітці. Вікі (`wiki.html`) читає `js/wiki-data.js`, який генерує `tools/build-wiki.py` з експорту Discord — не редагуй його вручну.
 4. **Посилання на сервер** — одне джерело: `discord.invite` у `data.js`; кнопки з атрибутом `data-discord` отримують його автоматично. На сторінках без `main.js` (наприклад `links.html`) його вписано вручну — при зміні запрошення шукай по всьому репозиторію (`grep -rn "discord.gg"`).

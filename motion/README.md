@@ -38,12 +38,21 @@ ProRes 4444 з альфою (для DaVinci Resolve / Premiere) важить б�
 рендериться командою нижче.
 
 ```bash
-npm run audio:stinger           # синтез звуку → public/stinger.wav (чистий Python, без бібліотек)
+npm run audio:setup             # один раз: Python-оточення .venv з NumPy, SciPy, Pedalboard
+npm run audio:stinger           # саунд-дизайн → public/stinger.wav
 npm run render:stinger          # out/ucrl-stinger.webm (прозорий)
 npm run render:stinger-prores   # out/ucrl-stinger-alpha.mov (ProRes 4444, прозорий)
 npm run render:stinger-green    # out/ucrl-stinger-greenscreen.mp4
 npm run render:stinger-preview  # out/ucrl-stinger-preview.mp4
 ```
+
+### Звук
+
+`scripts/gen-stinger-audio.py` — тональний саунд-дизайн на NumPy + SciPy + [Pedalboard](https://github.com/spotify/pedalboard)
+(Spotify, GPLv3 — на згенеровані звуки ліцензія не поширюється). Шари: рев бусту з ефектом Доплера,
+«вдих» (зворотний реверб акорду + райзер), удар (саб-гул, панч, модальний «дзвін» м'яча, акорд ре-мінор
+з насиченням і ревербом), металевий «шінг» розсічення, низьке «вжух» вильоту; мастер — компресор, лімітер.
+Шуму майже немає: енергія вище 4 кГц ≈ 0.2 %.
 
 ### OBS
 
