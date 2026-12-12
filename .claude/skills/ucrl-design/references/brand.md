@@ -18,6 +18,7 @@
 - `brand/UCRL-emblem-final.psd`, `brand/A-emblem-final.png` — фінальний еталон від користувача (він доопрацьовував у Photoshop). Будь-яке відтворення звіряй з ним.
 - `brand/*-2d*.svg|png|psd`, `B-wordmark`, `C-icon` — ранні варіанти/альтернативи.
 - `brand/ucrl-intro.mp4`, `brand/ucrl-intro-greenscreen.mp4` — моушн-інтро.
+- `brand/ucrl-stinger.webm` (прозорий, для OBS, точка переходу 567 мс), `brand/ucrl-stinger-greenscreen.mp4`, `brand/ucrl-stinger-preview.mp4` — стінгер-перехід.
 - PSD зберігай через psd-tools; назви шарів латиницею (кирилиця ламає збереження).
 
 На сайті:
