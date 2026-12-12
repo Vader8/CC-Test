@@ -102,7 +102,7 @@
 .wk-ev:hover::before, .wk-team:hover::before, .wk-panel:hover::before { opacity: 1; }
 
 /* ---------- Зала слави: горизонтальна стрічка ---------- */
-.wk-fame {
+.wk-block .wk-fame {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(17.5rem, 21rem); gap: 1rem;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
   padding: .4rem max(var(--gut), (100% - var(--wrap)) / 2) 1.2rem;
@@ -307,7 +307,7 @@
   .wk-row { grid-template-columns: auto auto minmax(0, 1fr); }
   .wk-row__players { grid-column: 3; margin-top: -.4rem; font-size: .8125rem; }
   .wk-panel { padding: 1.1rem; }
-  .wk-fame { grid-auto-columns: minmax(16rem, 84vw); }
+  .wk-block .wk-fame { grid-auto-columns: minmax(16rem, 84vw); }
 }
 @media (prefers-reduced-motion: reduce) {
   .wk-dialog[open], .wk-dialog[open]::backdrop { animation: none; }
