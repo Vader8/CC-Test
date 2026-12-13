@@ -38,54 +38,43 @@ const hex = (s = 1.6, o = 0.07, mask = 'radial-gradient(75% 80% at 50% 45%, #000
   div('hex ' + cls, `--s:${s};--o:${o};-webkit-mask:${mask};mask:${mask}`);
 const glow = (x, y, r, a = 0.16) => div('glow', `--x:${x};--y:${y};--r:${r};--a:${a}`);
 
-// Бустовий шлейф: «комета» від хвоста (x0,y0) до голови (x1,y1), як у стінгері.
-// w — товщина біля голови; ball — малювати м'яч на голові.
-let trailN = 0;
-function trail(W, H, { x0, y0, x1, y1, w, ball = true, alpha = 1, lines = 0, ink = '#FFD23F' }) {
-  const id = 'tr' + trailN++;
-  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
-  const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+// Центральне коло арени: тонкі кільця навколо емблеми (як її власні кільця й коло кікоффу),
+// коротка жовта дуга (шкала бусту з гри) і середня лінія поля, що згасає від центру.
+// cx, cy, r — центр і радіус емблеми; rings — радіуси кілець у r (перше з дугою, друге — шкала-риски);
+// line — 'h' / 'v' / '' ; arc — кути дуги в градусах (0 — праворуч, за годинниковою); spot — центральна точка.
+let arenaN = 0;
+function arena(W, H, { cx, cy, r, rings = [1.3, 1.7], line = 'h', arc = [-70, 15], reach = 3.6, spot = false, o = 1 }) {
+  const id = 'ar' + arenaN++;
   const f = (n) => +n.toFixed(1);
-  const shape = (hw, pow) => {
-    const N = 60, A = [], B = [];
-    for (let i = 0; i <= N; i++) {
-      const t = i / N;
-      const h = hw * Math.pow(t, pow);
-      const cx = x0 + dx * t, cy = y0 + dy * t;
-      A.push(`${f(cx + nx * h)},${f(cy + ny * h)}`);
-      B.push(`${f(cx - nx * h)},${f(cy - ny * h)}`);
-    }
-    return `M${A.join(' L')} A${f(hw)},${f(hw)} 0 0 0 ${B[N]} L${B.reverse().join(' L')}Z`;
-  };
-  // тонкі «лінії швидкості» паралельно шлейфу (детерміновані)
-  let ls = '';
-  for (let i = 0; i < lines; i++) {
-    const r = (k) => {
-      const s = Math.sin((i + 1) * 12.9898 * (k + 1)) * 43758.5453;
-      return s - Math.floor(s);
-    };
-    const off = (r(1) - 0.5) * w * 3.2;
-    const t0 = 0.15 + r(2) * 0.45, t1 = t0 + 0.12 + r(3) * 0.25;
-    const ax = x0 + dx * t0 + nx * off, ay = y0 + dy * t0 + ny * off;
-    const bx = x0 + dx * t1 + nx * off, by = y0 + dy * t1 + ny * off;
-    ls += `<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(bx)}" y2="${f(by)}" stroke="url(#${id}l)" stroke-width="${f(1.5 + r(4) * 2.5)}" stroke-linecap="round"/>`;
+  const sw = Math.max(1.5, r / 120);
+  const pt = (deg, rr) => [cx + rr * Math.cos((deg * Math.PI) / 180), cy + rr * Math.sin((deg * Math.PI) / 180)];
+  let out = '';
+  if (line) {
+    const D = r * reach;
+    const [x1, y1, x2, y2] = line === 'h' ? [cx - D, cy, cx + D, cy] : [cx, cy - D, cx, cy + D];
+    out += `<linearGradient id="${id}l" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}">
+      <stop offset="0" stop-color="#F5F5F0" stop-opacity="0"/><stop offset=".38" stop-color="#F5F5F0" stop-opacity="${0.13 * o}"/>
+      <stop offset=".62" stop-color="#F5F5F0" stop-opacity="${0.13 * o}"/><stop offset="1" stop-color="#F5F5F0" stop-opacity="0"/></linearGradient>`;
+    out += line === 'h'
+      ? `<rect x="${f(x1)}" y="${f(cy - sw / 2)}" width="${f(2 * D)}" height="${f(sw)}" fill="url(#${id}l)"/>`
+      : `<rect x="${f(cx - sw / 2)}" y="${f(y1)}" width="${f(sw)}" height="${f(2 * D)}" fill="url(#${id}l)"/>`;
   }
-  const g = (gid, stops) =>
-    `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}">${stops
-      .map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`)
-      .join('')}</linearGradient>`;
-  const bs = w * 1.12;
-  return `<svg style="left:0;top:0;width:${W}px;height:${H}px" viewBox="0 0 ${W} ${H}"><defs>
-    ${g(id + 'y', [[0, ink, 0], [0.5, ink, 0.1 * alpha], [0.82, ink, 0.6 * alpha], [1, ink, alpha]])}
-    ${g(id + 'w', [[0, '#fff', 0], [0.7, '#fff', 0], [0.95, '#FFF6D6', 0.9 * alpha], [1, '#fff', alpha]])}
-    ${g(id + 'l', [[0, '#F5F5F0', 0], [1, '#F5F5F0', 0.35 * alpha]])}
-    <filter id="${id}b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f(w * 0.28)}"/></filter></defs>
-    <path d="${shape(w * 0.7, 1.6)}" fill="url(#${id}y)" opacity=".6" filter="url(#${id}b)"/>
-    <path d="${shape(w / 2, 2.2)}" fill="url(#${id}y)"/>
-    <path d="${shape(w * 0.16, 3)}" fill="url(#${id}w)"/>
-    ${ls}
-    ${ball ? `<image href="${BALL}" x="${f(x1 - bs / 2)}" y="${f(y1 - bs / 2)}" width="${f(bs)}" height="${f(bs)}" transform="rotate(${f((Math.atan2(dy, dx) * 180) / Math.PI)} ${f(x1)} ${f(y1)})"/>` : ''}
-  </svg>`;
+  const [k1, k2] = rings;
+  if (k1) {
+    const r1 = r * k1;
+    out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r1)}" fill="none" stroke="#F5F5F0" stroke-opacity="${0.18 * o}" stroke-width="${f(sw)}"/>`;
+    if (arc) {
+      const [ax, ay] = pt(arc[0], r1), [bx, by] = pt(arc[1], r1);
+      const large = ((arc[1] - arc[0] + 360) % 360) > 180 ? 1 : 0;
+      out += `<path d="M${f(ax)} ${f(ay)}A${f(r1)} ${f(r1)} 0 ${large} 1 ${f(bx)} ${f(by)}" fill="none" stroke="#FFD23F" stroke-opacity="${o}" stroke-width="${f(sw * 3)}"/>`;
+    }
+  }
+  if (k2) {
+    const r2 = r * k2, n = 144, step = (2 * Math.PI * r2) / n;
+    out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r2)}" fill="none" stroke="#F5F5F0" stroke-opacity="${0.12 * o}" stroke-width="${f(sw * 6)}" stroke-dasharray="${f(sw)} ${f(step - sw)}"/>`;
+  }
+  if (spot) out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sw * 5)}" fill="#FFD23F" fill-opacity="${o}"/>`;
+  return `<svg style="left:0;top:0;width:${W}px;height:${H}px" viewBox="0 0 ${W} ${H}">${out}</svg>`;
 }
 
 // Рейка з мʼячем, як у SLPK-сцені сайту
@@ -107,7 +96,7 @@ function ytBanner(guides) {
     ${hex(1.8, 0.06, 'radial-gradient(60% 70% at 55% 50%, #000 20%, transparent 90%)')}
     ${glow('72%', '50%', '38% 48%', 0.2)}
     ${div('d ol', { left: 0, right: 0, top: 210, fontSize: 820, textAlign: 'center', '--sw': '3px', '--oa': 0.07, whiteSpace: 'nowrap' }, 'UC RL')}
-    ${trail(W, H, { x0: 60, y0: -260, x1: 1838, y1: 720, w: 230, ball: false, lines: 9 })}
+    ${arena(W, H, { cx: 1838, cy: 720, r: 210, line: 'v' })}
     ${emblem(1628, 510, 420)}
     ${div('', { left: 560, top: 548 }, cap('Українська спільнота Rocket League', '', 26))}
     ${div('d', { left: 556, top: 628, fontSize: 124 }, 'Кікофф<br><span class="y">за тобою.</span>')}
@@ -148,7 +137,7 @@ function thumbHighlights() {
   return `<div class="ab" style="width:${W}px;height:${H}px">
     ${hex(1.2, 0.08)}
     ${glow('78%', '40%', '40% 55%', 0.22)}
-    ${trail(W, H, { x0: -80, y0: 760, x1: 1010, y1: 300, w: 170, lines: 7 })}
+    ${arena(W, H, { cx: 1080, cy: 370, r: 150, line: 'v', rings: [1.3] })}${img(BALL, 930, 220, 300, 300, 'border-radius:50%;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))')}
     ${div('d y', { left: 56, top: 58, fontSize: 170 }, 'ТОП-10')}
     ${div('d', { left: 56, top: 212, fontSize: 170 }, 'ГОЛІВ')}
     ${div('', { left: 60, top: 380 }, cap('Сезон SLPK', 'cap--boost', 24))}
@@ -171,7 +160,7 @@ add('youtube/thumbnail-example-highlights', 1280, 720, thumbHighlights(), { exam
 add('youtube/thumbnail-example-stream', 1280, 720, thumbStream(), { example: true });
 add('youtube/thumbnail-bg-dark', 1280, 720, `<div class="ab" style="width:1280px;height:720px">
   ${hex(1.2, 0.08)}${glow('70%', '45%', '45% 60%', 0.2)}
-  ${trail(1280, 720, { x0: -80, y0: 820, x1: 1060, y1: 260, w: 160, lines: 7 })}
+  ${arena(1280, 720, { cx: 900, cy: 360, r: 170, line: 'v', spot: true })}
   ${mark(56, 600, 72)}</div>`);
 add('youtube/thumbnail-bg-yellow', 1280, 720, `<div class="ab ab--boost" style="width:1280px;height:720px">
   ${div('lanes', 'inset:0')}
@@ -186,7 +175,7 @@ function endScreen(guides) {
   return `<div class="ab" style="width:1920px;height:1080px">
     ${hex(1.6, 0.07, 'radial-gradient(70% 80% at 30% 45%, #000 30%, transparent 90%)')}
     ${glow('18%', '62%', '30% 40%', 0.2)}
-    ${trail(1920, 1080, { x0: -200, y0: 1250, x1: 300, y1: 660, w: 160, ball: false, lines: 5 })}
+    ${arena(1920, 1080, { cx: 300, cy: 660, r: 163, line: '', rings: [1.22, 1.55], arc: [200, 285] })}
     ${div('', { left: 120, top: 118 }, cap('Дякуємо за перегляд', '', 26))}
     ${div('d', { left: 116, top: 196, fontSize: 118 }, 'Дивись<br><span class="y">далі</span>')}
     ${guides
@@ -203,7 +192,7 @@ add('youtube/end-screen-guides', 1920, 1080, endScreen(true), { draft: true });
 // ====== Twitch ======
 add('twitch/twitch-offline', 1920, 1080, `<div class="ab" style="width:1920px;height:1080px">
   ${hex(1.6, 0.07)}${glow('68%', '48%', '36% 50%', 0.22)}
-  ${trail(1920, 1080, { x0: 300, y0: -300, x1: 1410, y1: 530, w: 250, ball: false, lines: 8 })}
+  ${arena(1920, 1080, { cx: 1410, cy: 530, r: 250, line: 'v' })}
   ${emblem(1160, 280, 500)}
   ${div('', { left: 140, top: 310 }, cap('Зараз не в ефірі', '', 26))}
   ${div('d', { left: 134, top: 392, fontSize: 150 }, 'Офлайн')}
@@ -213,7 +202,7 @@ add('twitch/twitch-offline', 1920, 1080, `<div class="ab" style="width:1920px;he
 
 add('twitch/twitch-profile-banner', 1200, 480, `<div class="ab" style="width:1200px;height:480px">
   ${hex(1, 0.08)}${glow('78%', '50%', '35% 60%', 0.22)}
-  ${trail(1200, 480, { x0: -60, y0: 520, x1: 930, y1: 240, w: 150, ball: false, lines: 6 })}
+  ${arena(1200, 480, { cx: 930, cy: 240, r: 140, line: 'v' })}
   ${emblem(790, 100, 280)}
   ${logo('wordmark/ucrl-wordmark.svg', 70, 150, 420)}
   ${div('u5 m', { left: 72, top: 262, fontSize: 18, lineHeight: 1.6 }, 'Ukrainian Community<br>of Rocket League')}
@@ -279,7 +268,7 @@ add('twitch/panels/panel-blank-boost', 640, 200, panelAb(plate('', '', 'boost'))
 // Сцени стріму
 add('stream/scene-starting', 1920, 1080, `<div class="ab" style="width:1920px;height:1080px">
   ${hex(1.6, 0.07)}${glow('50%', '36%', '34% 42%', 0.24)}
-  ${trail(1920, 1080, { x0: -100, y0: -120, x1: 960, y1: 390, w: 230, ball: false, lines: 8 })}
+  ${arena(1920, 1080, { cx: 960, cy: 390, r: 220, line: 'h', rings: [1.28] })}
   ${emblem(740, 170, 440)}
   ${div('', 'left:0;right:0;top:668px;display:flex;justify-content:center', cap('Стрім UC RL', '', 26))}
   ${div('d', { left: 0, right: 0, top: 740, fontSize: 132, textAlign: 'center' }, 'Скоро <span class="y">почнемо</span>')}
@@ -323,16 +312,16 @@ add('stream/lower-third', 1920, 1080, `<div class="ab ab--clear" style="width:19
 add('discord/discord-server-icon', 512, 512, `<div class="ab" style="width:512px;height:512px">${mark(0, 0, 512)}</div>`);
 add('discord/discord-server-banner', 960, 540, `<div class="ab" style="width:960px;height:540px">
   ${hex(1, 0.08)}${glow('28%', '50%', '40% 60%', 0.2)}
-  ${trail(960, 540, { x0: -60, y0: -80, x1: 250, y1: 270, w: 120, ball: false, lines: 5 })}
+  ${arena(960, 540, { cx: 250, cy: 270, r: 170, line: 'v', rings: [1.26] })}
   ${emblem(80, 100, 340)}
   ${logo('wordmark/ucrl-wordmark.svg', 480, 186, 400)}
   ${div('u5 m', { left: 482, top: 296, fontSize: 17, lineHeight: 1.6 }, 'Ukrainian Community<br>of Rocket League')}
 </div>`);
 add('discord/discord-invite-splash', 1920, 1080, `<div class="ab" style="width:1920px;height:1080px">
   ${hex(1.6, 0.07, 'linear-gradient(90deg,#000,transparent 40%,transparent 60%,#000)')}
-  ${glow('50%', '50%', '40% 50%', 0.12)}
+  ${glow('8%', '86%', '34% 46%', 0.16)}
   ${div('d ol', { left: 0, right: 0, top: 260, fontSize: 600, textAlign: 'center', '--sw': '3px', '--oa': 0.06, whiteSpace: 'nowrap' }, 'UC RL')}
-  ${trail(1920, 1080, { x0: -100, y0: 1200, x1: 1780, y1: 180, w: 170, lines: 10 })}
+  ${arena(1920, 1080, { cx: 140, cy: 920, r: 280, line: '', arc: [-80, -10] })}
   ${emblem(-140, 640, 560, 'ucrl-emblem', 'transform:rotate(-12deg)')}
   ${div('u5 m', { left: 120, top: 120, fontSize: 22 }, 'Ukrainian Community of Rocket League')}
 </div>`);
@@ -343,7 +332,7 @@ const dcHeader = (title, sub, theme) => {
     ${y ? div('lanes', 'inset:0') : hex(1.2, 0.08, 'linear-gradient(90deg,transparent 20%,#000 70%)') + glow('82%', '50%', '30% 70%', 0.2)}
     ${y
       ? div('stripes', 'right:-40px;top:-30px;width:640px;height:460px;--c:#000;opacity:.9;-webkit-mask:linear-gradient(90deg,transparent,#000 70%)') + mark(1250, 60, 280, 'ucrl-mark', 'filter:drop-shadow(0 16px 30px rgba(0,0,0,.35))')
-      : trail(1600, 400, { x0: 640, y0: 520, x1: 1320, y1: 190, w: 150, ball: false, lines: 6 }) + emblem(1170, 40, 320)}
+      : arena(1600, 400, { cx: 1330, cy: 200, r: 160, line: 'v' }) + emblem(1170, 40, 320)}
     ${div('d' + (y ? ' k' : ''), { left: 90, top: 112, fontSize: 130, whiteSpace: 'nowrap' }, title)}
     ${div(y ? 'k' : 'm', { left: 94, top: 262, fontSize: 32, fontWeight: 500 }, sub)}
     ${y ? '' : div('', 'left:0;top:0;width:12px;height:400px;background:#FFD23F')}
@@ -363,7 +352,7 @@ add('telegram/telegram-avatar-slpk', 640, 640, slpkAvatar(640));
 add('telegram/telegram-avatar-ucrl', 640, 640, `<div class="ab" style="width:640px;height:640px">${mark(0, 0, 640)}</div>`);
 add('telegram/telegram-cover-news', 1280, 720, `<div class="ab" style="width:1280px;height:720px">
   ${hex(1.2, 0.08)}${glow('76%', '45%', '38% 55%', 0.22)}
-  ${trail(1280, 720, { x0: 300, y0: 900, x1: 960, y1: 330, w: 150, ball: false, lines: 6 })}
+  ${arena(1280, 720, { cx: 960, cy: 330, r: 200, line: 'v' })}
   ${emblem(760, 130, 400)}
   ${div('', { left: 70, top: 220 }, cap('UC RL', '', 24))}
   ${div('d', { left: 64, top: 300, fontSize: 132 }, 'Новини')}
@@ -381,7 +370,7 @@ add('telegram/telegram-cover-slpk', 1280, 720, `<div class="ab ab--boost" style=
 // ====== Instagram / TikTok / Shorts ======
 add('social/post-square', 1080, 1080, `<div class="ab" style="width:1080px;height:1080px">
   ${hex(1.4, 0.07)}${glow('50%', '38%', '40% 40%', 0.24)}
-  ${trail(1080, 1080, { x0: -120, y0: -120, x1: 540, y1: 330, w: 200, ball: false, lines: 7 })}
+  ${arena(1080, 1080, { cx: 540, cy: 330, r: 240, line: 'h', rings: [1.17] })}
   ${emblem(300, 90, 480)}
   ${div('d', { left: 0, right: 0, top: 636, fontSize: 104, textAlign: 'center' }, 'Кікофф<br><span class="y">за тобою.</span>')}
   ${div('', 'left:0;right:0;top:880px;display:flex;justify-content:center', cap(DISCORD, 'cap--boost', 28, 'discord'))}
@@ -400,7 +389,7 @@ add('social/post-portrait-slpk', 1080, 1350, `<div class="ab ab--boost" style="w
 function story(guides) {
   return `<div class="ab" style="width:1080px;height:1920px">
     ${hex(1.6, 0.07)}${glow('50%', '30%', '50% 30%', 0.24)}
-    ${trail(1080, 1920, { x0: -200, y0: 1500, x1: 540, y1: 600, w: 260, ball: false, lines: 9 })}
+    ${arena(1080, 1920, { cx: 540, cy: 600, r: 320, line: 'h', rings: [1.2] })}
     ${emblem(220, 280, 640)}
     ${div('', 'left:0;right:0;top:1020px;display:flex;justify-content:center', cap('Discord-сервер', '', 30))}
     ${div('d', { left: 0, right: 0, top: 1110, fontSize: 128, textAlign: 'center' }, 'Кікофф<br><span class="y">за тобою.</span>')}
@@ -415,7 +404,7 @@ add('social/story-guides', 1080, 1920, story(true), { draft: true });
 // ====== X ======
 add('x/x-header', 1500, 500, `<div class="ab" style="width:1500px;height:500px">
   ${hex(1, 0.08)}${glow('80%', '50%', '30% 60%', 0.22)}
-  ${trail(1500, 500, { x0: 300, y0: 640, x1: 1210, y1: 250, w: 150, ball: false, lines: 6 })}
+  ${arena(1500, 500, { cx: 1210, cy: 250, r: 150, line: 'v' })}
   ${emblem(1060, 100, 300)}
   ${logo('wordmark/ucrl-wordmark.svg', 420, 160, 440)}
   ${div('u5 m', { left: 422, top: 278, fontSize: 18, lineHeight: 1.6 }, 'Ukrainian Community<br>of Rocket League')}
@@ -428,14 +417,14 @@ add('avatars/avatar-slpk', 1024, 1024, slpkAvatar(1024));
 
 add('wallpapers/wallpaper-desktop', 2560, 1440, `<div class="ab" style="width:2560px;height:1440px">
   ${hex(2, 0.06)}${glow('50%', '48%', '30% 40%', 0.22)}
-  ${trail(2560, 1440, { x0: -200, y0: 1700, x1: 1280, y1: 690, w: 330, ball: false, lines: 12 })}
+  ${arena(2560, 1440, { cx: 1280, cy: 690, r: 380, line: 'h', rings: [1.3, 1.6] })}
   ${emblem(900, 310, 760)}
-  ${div('u5 m', { left: 0, right: 0, top: 1240, fontSize: 24, textAlign: 'center' }, 'Ukrainian Community of Rocket League')}
+  ${div('u5 m', { left: 0, right: 0, top: 1330, fontSize: 24, textAlign: 'center' }, 'Ukrainian Community of Rocket League')}
   ${div('vignette', '')}
 </div>`);
 add('wallpapers/wallpaper-phone', 1170, 2532, `<div class="ab" style="width:1170px;height:2532px">
   ${hex(2, 0.06)}${glow('50%', '58%', '50% 30%', 0.24)}
-  ${trail(1170, 2532, { x0: -200, y0: 2500, x1: 585, y1: 1450, w: 330, ball: false, lines: 12 })}
+  ${arena(1170, 2532, { cx: 585, cy: 1450, r: 400, line: 'h', rings: [1.28] })}
   ${emblem(185, 1050, 800)}
   ${div('u5 m', { left: 0, right: 0, top: 2000, fontSize: 26, textAlign: 'center', lineHeight: 1.6 }, 'Ukrainian Community<br>of Rocket League')}
   ${div('vignette', '')}
