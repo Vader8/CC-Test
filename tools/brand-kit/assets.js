@@ -4,7 +4,7 @@
 //
 // Розміри — актуальні рекомендації платформ (грудень 2026):
 //   YouTube банер 2560×1440 (безпечна зона 1546×423), аватар 800, водяний знак 150, превʼю 1280×720,
-//   кінцева заставка 1920×1080; Twitch офлайн 1920×1080, банер профілю 1200×480, панелі 320×100;
+//   кінцева заставка 1920×1080; Twitch офлайн 1920×1080, банер профілю 1200×480, панелі 320×100 (рендеримо 640×200);
 //   Discord банер сервера 960×540, сплеш запрошення 1920×1080, іконка 512;
 //   Telegram аватар 640; Instagram 1080×1080 / 1080×1350 / сторіз 1080×1920; X шапка 1500×500.
 
@@ -219,22 +219,62 @@ add('twitch/twitch-profile-banner', 1200, 480, `<div class="ab" style="width:120
   ${div('u5 m', { left: 72, top: 262, fontSize: 18, lineHeight: 1.6 }, 'Ukrainian Community<br>of Rocket League')}
 </div>`);
 
-const panel = (n, title, theme) => {
-  const yellow = theme === 'boost';
-  return `<div class="ab ${yellow ? 'ab--boost' : ''}" style="width:320px;height:100px;${yellow ? '' : 'background:#0B0B0B'}">
-    ${div('stripes', `right:0;top:0;width:120px;height:100px;--k:.55;${yellow ? '--c:#000;' : ''}opacity:${yellow ? 0.9 : 0.85};-webkit-mask:linear-gradient(90deg,transparent,#000 85%)`)}
-    ${div('d ' + (yellow ? 'k' : 'y'), { left: 22, top: 20, fontSize: 14, letterSpacing: '0' }, n)}
-    ${div('d', { left: 20, top: 44, fontSize: 30, letterSpacing: '-.03em', whiteSpace: 'nowrap' }, title)}
-    ${yellow ? '' : div('', 'inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)')}
-  </div>`;
+// ====== Twitch: плашки для панелей ======
+// 640×200 — це 320×100 у 2×: Twitch вписує панель у колонку 320 px, тож на ретіні вона лишається чіткою.
+// Рамка повторює кільця емблеми: жовте зовні, біле всередині. Схема boost (жовта) — для головної дії.
+const PI = { // гліфи 24×24, суцільні, у вазі Simple Icons
+  about: '<circle cx="12" cy="7" r="4.6"/><path d="M2.8 22c0-5 4.1-8.4 9.2-8.4s9.2 3.4 9.2 8.4z"/>',
+  slpk: '<path d="M6 2.5h12V9A6 6 0 0 1 6 9z"/><path fill="none" stroke="currentColor" stroke-width="2.4" d="M6.2 4.8H3.3v1.6a3.6 3.6 0 0 0 3.6 3.6M17.8 4.8h2.9v1.6a3.6 3.6 0 0 1-3.6 3.6"/><path d="M10.4 14.6h3.2v3.6h-3.2zM6.8 18.6h10.4V22H6.8z"/>',
+  rules: '<path fill-rule="evenodd" d="M12 1.5 3.4 4.8v6.3c0 5.2 3.6 9.9 8.6 11.4 5-1.5 8.6-6.2 8.6-11.4V4.8zm-1.4 14.2-3.9-3.9 1.8-1.8 2.1 2.1 5-5 1.8 1.8z"/>',
+  schedule: '<path fill-rule="evenodd" d="M6.8 1.5h2.6V4h5.2V1.5h2.6V4h1.9a2.4 2.4 0 0 1 2.4 2.4v13.2a2.4 2.4 0 0 1-2.4 2.4H4.9a2.4 2.4 0 0 1-2.4-2.4V6.4A2.4 2.4 0 0 1 4.9 4h1.9zM5.1 9.6v9.8h13.8V9.6z"/><path d="M13.6 13h3.4v3.4h-3.4z"/>',
+  links: '<path fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>',
+  donate: '<path d="M12 21.4 10.6 20.1C5.4 15.4 2 12.3 2 8.4 2 5.3 4.4 2.9 7.5 2.9c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.9-3.4 7-8.6 11.7z"/>',
 };
-[
-  ['01', 'ПРО НАС', 'dark', 'about'],
-  ['02', 'DISCORD', 'boost', 'discord'],
-  ['03', 'SLPK', 'dark', 'slpk'],
-  ['04', 'ПРАВИЛА', 'dark', 'rules'],
-  ['05', 'ПОСИЛАННЯ', 'dark', 'links'],
-].forEach(([n, t, th, f]) => add(`twitch/panel-${f}`, 320, 100, panel(n, t, th)));
+const glyph = (k) => (ICON[k] ? ICON[k] : `<svg viewBox="0 0 24 24" fill="currentColor">${PI[k]}</svg>`);
+
+// Плашка 640×200 у точці (x, y). label/icon порожні — заготовка під власний напис.
+// dark: темна, зовні ледь помітний край, усередині жовта лінія; boost: жовта з чорною лінією.
+function plate(label, icon, scheme = 'dark', x = 0, y = 0) {
+  const boost = scheme === 'boost';
+  const ink = boost ? '#000' : '#F5F5F0';
+  const accent = boost ? '#000' : '#FFD23F';
+  const bg = boost
+    ? 'radial-gradient(70% 150% at 0% 0%, #FFE173, transparent 65%), #FFD23F'
+    : 'radial-gradient(45% 130% at 100% 50%, rgba(255,210,63,.1), transparent 75%), linear-gradient(135deg, #1A1A1A, #0A0A0A 70%)';
+  const stripes = `position:absolute;right:0;top:0;width:230px;height:200px;--k:1;${boost ? '--c:#000;opacity:.09' : 'opacity:.1'};-webkit-mask:linear-gradient(90deg,transparent,#000 85%)`;
+  return `<div style="left:${x}px;top:${y}px;width:640px;height:200px;border-radius:40px;overflow:hidden;background:${bg};${boost ? '' : 'box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)'}">
+    <div class="stripes" style="${stripes}"></div>
+    <div style="position:absolute;inset:15px;border-radius:27px;box-shadow:inset 0 0 0 3px ${boost ? 'rgba(0,0,0,.88)' : '#FFD23F'}"></div>
+    ${label || icon ? `<div class="d" style="position:absolute;left:54px;top:0;bottom:0;display:flex;align-items:center;gap:22px;font-size:52px;line-height:1;letter-spacing:-.02em;word-spacing:.14em;color:${ink};white-space:nowrap">${label}${icon ? `<span style="display:flex;width:48px;height:48px;color:${accent}">${glyph(icon)}</span>` : ''}</div>` : ''}
+  </div>`;
+}
+const PANELS = [
+  ['about', 'ПРО НАС'],
+  ['discord', 'DISCORD'],
+  ['youtube', 'YOUTUBE'],
+  ['telegram', 'TELEGRAM'],
+  ['slpk', 'SLPK'],
+  ['rules', 'ПРАВИЛА'],
+  ['schedule', 'РОЗКЛАД'],
+  ['links', 'ПОСИЛАННЯ'],
+  ['donate', 'ДОНАТ'],
+];
+const panelAb = (inner) => `<div class="ab ab--clear" style="width:640px;height:200px">${inner}</div>`;
+for (const [k, t] of PANELS) {
+  add(`twitch/panels/panel-${k}`, 640, 200, panelAb(plate(t, k, 'dark')), { alpha: true });
+  add(`twitch/panels/panel-${k}-boost`, 640, 200, panelAb(plate(t, k, 'boost')), { alpha: true });
+}
+add('twitch/panels/panel-blank', 640, 200, panelAb(plate('', '', 'dark')), { alpha: true });
+add('twitch/panels/panel-blank-boost', 640, 200, panelAb(plate('', '', 'boost')), { alpha: true });
+// Огляд: як набір виглядає трьома колонками під описом каналу (Discord — жовта, як головна дія)
+{
+  const W = 2160, H = 840;
+  let h = `<div class="ab" style="width:${W}px;height:${H}px;background:#0E0E10">`;
+  PANELS.forEach(([k, t], i) => {
+    h += plate(t, k, k === 'discord' ? 'boost' : 'dark', 80 + (i % 3) * 680, 80 + Math.floor(i / 3) * 240);
+  });
+  add('twitch/panels-preview', W, H, h + '</div>');
+}
 
 // Сцени стріму
 add('stream/scene-starting', 1920, 1080, `<div class="ab" style="width:1920px;height:1080px">

@@ -13,7 +13,7 @@
 | YouTube | Кінцева заставка | end-screen | 1920 × 1080 | 2 відео 640 × 360 справа, підписка ⌀ 290 зліва |
 | Twitch | Офлайн-екран | twitch-offline | 1920 × 1080 | |
 | Twitch | Банер профілю | twitch-profile-banner | 1200 × 480 | |
-| Twitch | Панелі | panel-* | 320 × 100 | Про нас, Discord, SLPK, Правила, Посилання |
+| Twitch | Плашки панелей | panel-*, panel-*-boost, panel-blank | 640 × 200 (2× від 320 × 100) | Про нас, Discord, YouTube, Telegram, SLPK, Правила, Розклад, Посилання, Донат; кути прозорі |
 | Стрім | Сцени | scene-starting / break / ending | 1920 × 1080 | для OBS як Image |
 | Стрім | Оверлей гри | overlay-gameplay | 1920 × 1080 | прозорий; камера 480 × 270 зліва внизу |
 | Стрім | Плашка з ніком | lower-third | 1920 × 1080 | прозора, текст-заглушка |
