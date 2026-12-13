@@ -61,7 +61,7 @@ const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <circle cx="256" cy="256" r="232" fill="none" stroke="${Y}" stroke-width="28"/>
 <circle cx="256" cy="256" r="180" fill="${G}"/>
 <circle cx="256" cy="256" r="180" fill="none" stroke="${W}" stroke-width="14"/>
-<g transform="translate(256 262) scale(1.32) translate(-256 -280)">${letterPaths()}</g>
+<g transform="translate(256 256) scale(1.26) translate(-257.28 -261.99)">${letterPaths()}</g>
 </svg>
 `;
 fs.writeFileSync(path.join(root, 'favicon.svg'), favicon);

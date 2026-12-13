@@ -26,6 +26,14 @@
 - Картинки м'яча: `img/ball.webp` (928px), `img/ball-shade.webp` (віньєтка), `img/ball-96.webp` (маленький для рейки SLPK).
 - `node tools/render-brand.js` (Playwright) рендерить `img/og.png` 1200×630 і `img/apple-touch-icon.png`. Після публікації сайту `og:image` треба замінити на абсолютну адресу.
 
+## Бренд-кіт і брендбук
+
+- **Брендбук** — джерело в `brand/design-system/project/` (README + розділи `01-logo` … `09-files`, `tokens.json`, `components/`, `assets/<група>/README.md`). Опублікований як Design System артефакт (slug `a1cc9861-b0a6-472c-975a-d4005183ebb4`, вміст під `project/`, індекс `project/design-system.json` пишеться останнім). Санітайзер SVG при завантаженні викидає вбудовані `<image>`, тому кольорова емблема в артефакті — PNG.
+- **Лого й візерунки:** `node tools/brand-kit/build-logos.js` → `brand/kit/logo/{emblem,mark,wordmark,lockup,slpk}`, `brand/kit/patterns`. Будівник у `tools/brand-kit/logos.js`: текст → контури через opentype (`tools/brand-kit/fonts/*.ttf`), м'яч із `img/ball*.webp` (кеш у `.cache/`, потрібен Pillow із `motion/.venv`). Варіанти: емблема color/flat/mono, компактний знак (без дуг-написів, від 64 px і менше), вордмарк, горизонтальний і вертикальний локап, лого SLPK.
+- **Вставки для платформ:** `node tools/brand-kit/render-kit.js [фільтр]` → `brand/kit/<платформа>/*.png`. Макети й тексти — у `tools/brand-kit/assets.js` (помічники `box/div/emblem/mark/logo/cap/hex/glow/trail/rail/contacts`), спільні стилі артбордів — `tools/brand-kit/kit.css`. Прапорці: `alpha` (прозорий фон), `example` (приклад із заглушками), `draft` (сітка безпечних зон).
+- Тексти на вставках, які вигадав Claude, перелічено в `05-voice.md` брендбуку: їх можна міняти.
+- Охоронне поле лого (⅙ діаметра) і мінімальні розміри — пропозиції, не затверджені користувачем; Pantone/CMYK ще не визначені.
+
 ## Картинки й фото
 
 - Формат WebP, розумний розмір (аватари 320×320, великі ілюстрації до ~1000px), `width/height` в HTML, `loading="lazy"` поза першим екраном.

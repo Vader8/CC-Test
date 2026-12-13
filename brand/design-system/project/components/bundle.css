@@ -1,0 +1,92 @@
+/* UC RL — компоненти сайту (з css/style.css і css/links.css), на токенах tokens.css */
+.ucrl-root { background: var(--arena); color: var(--chalk); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+
+/* Кнопка */
+.ucrl-btn {
+  --bg: var(--chalk); --fg: var(--arena);
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3.25rem; padding: .8rem 1.8rem; border: 0; border-radius: var(--radius-pill);
+  font-family: var(--font-display); font-weight: 700; font-size: .875rem; letter-spacing: .01em; line-height: 1;
+  text-decoration: none; color: var(--fg); background: var(--bg); cursor: pointer;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1), background-color .3s ease, color .3s ease, box-shadow .3s ease;
+}
+.ucrl-btn:hover { transform: translateY(-3px); }
+.ucrl-btn:active { transform: translateY(0) scale(.97); transition-duration: .15s; }
+.ucrl-btn:focus-visible { outline: 2px solid var(--boost); outline-offset: 3px; }
+.ucrl-btn--boost { --bg: var(--boost); --fg: var(--arena); }
+.ucrl-btn--boost:hover { --bg: var(--boost-hover); box-shadow: var(--shadow-boost); }
+.ucrl-btn--ghost { --bg: rgba(255, 255, 255, .06); --fg: var(--chalk); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ucrl-btn--ghost:hover { --bg: rgba(255, 255, 255, .12); }
+.ucrl-btn--icon { --bg: rgba(255, 255, 255, .06); --fg: var(--chalk); width: 3.25rem; padding: 0; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ucrl-btn--ink { --bg: var(--arena); --fg: var(--chalk); }
+.ucrl-btn--ink:hover { --bg: var(--stand); }
+.ucrl-btn--large { min-height: 4rem; padding: 1rem 2.4rem; font-size: 1rem; }
+.ucrl-btn svg { width: 1.15rem; height: 1.15rem; flex: none; }
+
+/* Капсула / чип */
+.ucrl-cap {
+  display: inline-flex; align-items: center; gap: .55em; white-space: nowrap;
+  padding: .62em 1.15em .6em; border-radius: var(--radius-pill);
+  font-family: var(--font-display); font-weight: 700; font-size: .875rem; line-height: 1;
+  color: var(--chalk); box-shadow: inset 0 0 0 1px var(--line);
+}
+.ucrl-cap--boost { background: var(--boost); color: var(--arena); box-shadow: none; }
+.ucrl-cap--ink { background: var(--arena); color: var(--chalk); box-shadow: none; }
+.ucrl-cap--chalk { background: var(--chalk); color: var(--arena); box-shadow: none; }
+.ucrl-cap--live::before { content: ""; width: .62em; height: .62em; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 .22em rgba(59, 214, 113, .22); }
+.ucrl-cap svg { width: 1.15em; height: 1.15em; flex: none; }
+.ucrl-chip {
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 2.9rem; padding: .55rem 1.1rem .55rem .85rem;
+  border-radius: var(--radius-pill); text-decoration: none; color: var(--chalk); font-weight: 700; font-size: .875rem;
+  background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
+  transition: background-color .25s ease, color .25s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.ucrl-chip svg { width: 1.2rem; height: 1.2rem; flex: none; }
+.ucrl-chip span { font-weight: 400; color: var(--mist); }
+.ucrl-chip:hover { background: var(--boost); color: var(--arena); transform: translateY(-2px); }
+.ucrl-chip:hover span { color: rgba(0, 0, 0, .65); }
+
+/* Картка з підсвіткою за курсором */
+.ucrl-card {
+  --mx: 50%; --my: 50%;
+  position: relative; isolation: isolate; display: grid; gap: .3rem; align-content: end; min-height: 13rem;
+  padding: 1.6rem; border-radius: var(--radius-card); color: var(--chalk); text-decoration: none;
+  background: var(--surface); box-shadow: var(--shadow-line);
+  transition: transform .6s cubic-bezier(.22, 1, .36, 1), box-shadow .4s ease;
+}
+.ucrl-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(22rem circle at var(--mx) var(--my), rgba(255, 210, 63, .16), transparent 60%);
+  opacity: 0; transition: opacity .4s ease;
+}
+.ucrl-card:hover::before { opacity: 1; }
+.ucrl-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+.ucrl-card__icon { width: 2.8rem; height: 2.8rem; margin-bottom: auto; }
+.ucrl-card__name { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.1; }
+.ucrl-card__note { color: var(--mist); font-size: .875rem; }
+.ucrl-card--hot { background: var(--boost); color: var(--arena); box-shadow: none; }
+.ucrl-card--hot::before { background: radial-gradient(20rem circle at var(--mx) var(--my), rgba(255, 255, 255, .45), transparent 60%); }
+.ucrl-card--hot .ucrl-card__note { color: rgba(0, 0, 0, .72); }
+
+/* Навігація-капсула */
+.ucrl-nav {
+  position: relative; display: inline-flex; align-items: center; gap: .4rem;
+  padding: .4rem .4rem .4rem 1rem; border-radius: var(--radius-pill);
+  background: rgba(14, 14, 14, .84); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--shadow-nav); overflow: hidden;
+}
+.ucrl-nav__logo { width: 2.125rem; height: 2.125rem; margin: -.2rem .55rem -.2rem -.55rem; border-radius: 50%; }
+.ucrl-nav__links { display: flex; }
+.ucrl-nav__links a { padding: .6rem 1rem; border-radius: var(--radius-pill); font-weight: 500; font-size: .9375rem; text-decoration: none; color: var(--mist); transition: color .4s ease; }
+.ucrl-nav__links a:hover { color: var(--chalk); }
+.ucrl-nav__links a[aria-current="page"] { color: var(--arena); background: var(--boost); }
+.ucrl-nav__cta { margin-left: .6rem; padding: .65rem 1.2rem; border-radius: var(--radius-pill); font-family: var(--font-display); font-weight: 700; font-size: .8125rem; white-space: nowrap; text-decoration: none; color: var(--arena); background: var(--chalk); transition: background-color .3s ease; }
+.ucrl-nav__cta:hover { background: var(--boost); }
+.ucrl-nav__progress { position: absolute; left: 1.4rem; right: 1.4rem; bottom: 0; height: 2px; border-radius: 2px; background: var(--boost); transform-origin: left; transform: scaleX(var(--progress, .35)); }
+
+/* CTA-плашка */
+.ucrl-cta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem;
+  padding: clamp(2rem, 5vw, 4rem); border-radius: var(--radius-cta); background: var(--boost); color: var(--arena);
+}
+.ucrl-cta__big { font-family: var(--font-display); font-weight: 900; font-size: clamp(2.4rem, 6.5vw, 5.4rem); line-height: .95; letter-spacing: -.03em; }

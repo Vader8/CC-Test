@@ -1,0 +1,66 @@
+/* Спільні стилі для макетів brand-kit (рендер через Playwright, див. render-kit.js) */
+@font-face { font-family: "Unbounded"; font-weight: 500; src: url(fonts/Unbounded-500.ttf); }
+@font-face { font-family: "Unbounded"; font-weight: 700; src: url(fonts/Unbounded-700.ttf); }
+@font-face { font-family: "Unbounded"; font-weight: 900; src: url(fonts/Unbounded-900.ttf); }
+@font-face { font-family: "Onest"; font-weight: 400; src: url(fonts/Onest-400.ttf); }
+@font-face { font-family: "Onest"; font-weight: 500; src: url(fonts/Onest-500.ttf); }
+@font-face { font-family: "Onest"; font-weight: 700; src: url(fonts/Onest-700.ttf); }
+
+:root {
+  --arena: #000; --stand: #121212; --boost: #FFD23F; --chalk: #F5F5F0; --mist: #A3A3A0;
+  --line: rgba(255, 255, 255, .12); --live: #3BD671;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body { -webkit-font-smoothing: antialiased; }
+
+.ab { position: relative; overflow: hidden; background: var(--arena); color: var(--chalk); font-family: "Onest", sans-serif; }
+.ab--clear { background: transparent; }
+.ab--boost { background: var(--boost); color: var(--arena); }
+.ab > * { position: absolute; }
+
+/* Медова сітка арени: той самий тайл, що в og.png; --s масштаб, --o прозорість */
+.hex {
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72.75' viewBox='0 0 42 72.75'%3E%3Cpath d='M21 0l21 12.125v24.25L21 48.5 0 36.375v-24.25zM21 48.5v24.25' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") center / calc(42px * var(--s, 1)) calc(72.75px * var(--s, 1));
+  opacity: var(--o, .07);
+}
+.hex--ink { filter: invert(1); }
+
+/* Розмітка поля з жовтої SLPK-сцени */
+.lanes { inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(0, 0, 0, .06) calc(10% - 2px) 10%); }
+
+.glow { inset: 0; background: radial-gradient(var(--r, 50% 60%) at var(--x, 50%) var(--y, 50%), rgba(255, 210, 63, var(--a, .16)), transparent 70%); }
+.vignette { inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, .7)); }
+
+.stripes { background: repeating-linear-gradient(-55deg, var(--c, var(--boost)) 0 calc(22px * var(--k, 1)), transparent 0 calc(34px * var(--k, 1))); }
+
+.d { font-family: "Unbounded", sans-serif; font-weight: 900; line-height: .86; letter-spacing: -.035em; }
+.h { font-family: "Unbounded", sans-serif; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; }
+.u5 { font-family: "Unbounded", sans-serif; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.y { color: var(--boost); }
+.m { color: var(--mist); }
+.k { color: var(--arena); }
+.ol { color: transparent; -webkit-text-stroke: var(--sw, 2px) rgba(255, 255, 255, var(--oa, .1)); }
+.ol--ink { -webkit-text-stroke-color: rgba(0, 0, 0, var(--oa, .1)); }
+
+.cap {
+  display: inline-flex; align-items: center; gap: .55em; white-space: nowrap;
+  padding: .62em 1.15em .6em; border-radius: 999px;
+  font-family: "Unbounded", sans-serif; font-weight: 700; line-height: 1;
+  box-shadow: inset 0 0 0 calc(.09em) var(--line); color: var(--chalk);
+}
+.cap--boost { background: var(--boost); color: var(--arena); box-shadow: none; }
+.cap--ink { background: var(--arena); color: var(--chalk); box-shadow: none; }
+.cap--chalk { background: var(--chalk); color: var(--arena); box-shadow: none; }
+.cap--line-ink { box-shadow: inset 0 0 0 calc(.09em) rgba(0, 0, 0, .3); color: var(--arena); }
+.cap--live::before { content: ""; width: .62em; height: .62em; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 .22em rgba(59, 214, 113, .22); }
+.cap svg { width: 1.15em; height: 1.15em; flex: none; }
+
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.img { display: block; }
+
+/* Підказки безпечних зон (версії з позначкою -guides) */
+.guide { border: 3px dashed rgba(255, 60, 60, .95); color: rgba(255, 90, 90, 1); font: 700 22px/1.2 "Onest", sans-serif; padding: 10px 14px; background: rgba(255, 60, 60, .06); }
+.guide--soft { border-color: rgba(80, 160, 255, .95); color: rgba(120, 180, 255, 1); background: rgba(80, 160, 255, .05); }

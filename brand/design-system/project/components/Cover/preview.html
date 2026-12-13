@@ -1,0 +1,41 @@
+<!-- @dsCard height=288 -->
+<div class="cv">
+  <style>
+    .cv { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--arena); }
+    .cv svg { position: absolute; inset: 0; width: 960px; height: 288px; }
+    .cv .boost { fill: var(--boost); }
+    .cv .chalk { fill: var(--chalk); }
+    .cv .mist { fill: var(--mist); }
+    .cv .live { fill: var(--live); }
+    .cv .cut { fill: var(--arena); }
+    .cv .slab { rx: var(--radius-cta); }
+    .cv .pill { rx: 24px; }
+    .cv__name { position: absolute; left: 40px; bottom: 54px; margin: 0; max-width: 440px; font-family: var(--font-display); font-weight: 900; font-size: 120px; line-height: .9; letter-spacing: -.035em; color: var(--chalk); white-space: nowrap; }
+    .cv__name span { color: var(--boost); }
+    .cv__tag { position: absolute; left: 44px; bottom: 28px; margin: 0; max-width: 440px; font-family: var(--font-body); font-size: 14px; line-height: 1.4; color: var(--mist); }
+  </style>
+  <svg viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: boost slab 400×248 (bleeds top/right, corner radius-cta 28) · chalk pill 240×48 (space-7 × 5 by space-7) · live disc ⌀48 (space-7) · mist pill 144×48 (space-9, bleeds right)
+      arrangement: one tall yellow slab bleeding off the top-right corner with three satellites in a strip below it, all right of x=480
+      pattern: stripes (loud poster type, the site's -55° hatch on yellow plates) — 5 arena cut-outs, width space-5 (24), gap space-3 (12), only on the slab's right part
+      steps/radii: space-3 12, space-5 24, space-7 48, space-9 144; radius-cta 28, pills = half the short side (24)
+    -->
+    <defs><clipPath id="cvSlab"><rect x="600" y="-40" width="400" height="248" rx="28"/></clipPath></defs>
+    <rect class="boost slab" x="600" y="-40" width="400" height="248"/>
+    <g clip-path="url(#cvSlab)">
+      <g transform="rotate(35 880 100)">
+        <rect class="cut" x="790" y="-160" width="24" height="520"/>
+        <rect class="cut" x="826" y="-160" width="24" height="520"/>
+        <rect class="cut" x="862" y="-160" width="24" height="520"/>
+        <rect class="cut" x="898" y="-160" width="24" height="520"/>
+        <rect class="cut" x="934" y="-160" width="24" height="520"/>
+      </g>
+    </g>
+    <rect class="chalk pill" x="504" y="224" width="240" height="48"/>
+    <circle class="live" cx="792" cy="248" r="24"/>
+    <rect class="mist pill" x="840" y="224" width="144" height="48"/>
+  </svg>
+  <p class="cv__name">UC <span>RL</span></p>
+  <p class="cv__tag">Українська спільнота Rocket League</p>
+</div>

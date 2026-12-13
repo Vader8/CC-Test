@@ -80,6 +80,7 @@ description: Дизайн-система та стилістика сайту UC
 - На сайті вона інлайн-SVG, згенерований `node tools/build-emblem.js` (між маркерами `<!-- emblem:start/end -->` в `index.html`, плюс `favicon.svg`). Змінюєш емблему — змінюй генератор і перезапускай його, а не правиш SVG руками.
 - На інших сторінках використовуй `favicon.svg` як статичну емблему (у навігації й у шапці з легким жовтим `drop-shadow`).
 - OG-картинка та apple-touch-icon — `node tools/render-brand.js`. Моушн-інтро і стінгер-перехід — Remotion-проєкт у `motion/`.
+- Брендбук (правила, токени, компоненти) — `brand/design-system/project/`; варіації лого й вставки для YouTube/Twitch/Discord/Telegram/соцмереж — `brand/kit/`, генерують `tools/brand-kit/build-logos.js` і `render-kit.js`. Нову вставку додавай у `tools/brand-kit/assets.js`, а не малюй окремо.
 - Не вигадуй логотипи інших організацій (партнерів): поки нема їхнього файлу — текстовий бейдж із назвою.
 
 ## Нова сторінка: чекліст
