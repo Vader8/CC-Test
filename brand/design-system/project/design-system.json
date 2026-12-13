@@ -33,15 +33,15 @@
     "Discord": {
       "files": {
         "discord-invite-splash.png": {
-          "blob": "398dbc0208fe5c08012d595826c15dff",
+          "blob": "c4234a5286990c1f2ea8b62f02694f05",
           "name": "discord-invite-splash.png",
-          "size": 537757,
+          "size": 536490,
           "type": "image/png"
         },
         "discord-server-banner.png": {
-          "blob": "c9b78837111eadadb61f2d206d734859",
+          "blob": "34747a356d22366fe2d20a3a50f2975e",
           "name": "discord-server-banner.png",
-          "size": 298204,
+          "size": 297492,
           "type": "image/png"
         },
         "discord-server-icon.png": {
@@ -51,21 +51,21 @@
           "type": "image/png"
         },
         "header-events.png": {
-          "blob": "2469332c1d58fd520c3dcaaf5b6cbe06",
+          "blob": "d5790f9f9f2f4b12b883b60592ba4e06",
           "name": "header-events.png",
-          "size": 317462,
+          "size": 316544,
           "type": "image/png"
         },
         "header-news.png": {
-          "blob": "5fae6c15324f42ecf5fe34f3b8a6065f",
+          "blob": "c72a36a100acba9c1578feeb2a87de25",
           "name": "header-news.png",
-          "size": 316506,
+          "size": 315567,
           "type": "image/png"
         },
         "header-rules.png": {
-          "blob": "5fa81794407bd865d86f5b8b98abfdff",
+          "blob": "83135c6dbcbfcb61ecc75b9eaa8f4190",
           "name": "header-rules.png",
-          "size": 317043,
+          "size": 316203,
           "type": "image/png"
         },
         "header-slpk.png": {
@@ -302,27 +302,27 @@
           "type": "image/png"
         },
         "post-square.png": {
-          "blob": "e9878d1480c58023b835a5695c574ded",
+          "blob": "0a43bbeccf81f939da33cff0b6695942",
           "name": "post-square.png",
-          "size": 463254,
+          "size": 461753,
           "type": "image/png"
         },
         "story-guides.png": {
-          "blob": "a1eee0fcfc2e60971386d3af1462eb34",
+          "blob": "107a89857d7ea3ac2039c28f6b38e54f",
           "name": "story-guides.png",
-          "size": 739882,
+          "size": 739923,
           "type": "image/png"
         },
         "story.png": {
-          "blob": "b18711ebcfaf60334d0f4a73d3d8d676",
+          "blob": "b56e3802a7607838b85a2d397403d906",
           "name": "story.png",
-          "size": 727823,
+          "size": 727728,
           "type": "image/png"
         },
         "x-header.png": {
-          "blob": "b295a232a155b3870171c59c7b6afab3",
+          "blob": "9264f484941bfbcbab6ec15eefca585b",
           "name": "x-header.png",
-          "size": 372226,
+          "size": 371249,
           "type": "image/png"
         }
       },
@@ -363,9 +363,9 @@
           "type": "image/png"
         },
         "scene-starting.png": {
-          "blob": "af0dc3622f33f8de4c6cec395c44208a",
+          "blob": "d0fedc34634825b76b3f703aaeb83210",
           "name": "scene-starting.png",
-          "size": 776847,
+          "size": 775658,
           "type": "image/png"
         }
       },
@@ -394,9 +394,9 @@
           "type": "image/png"
         },
         "telegram-cover-news.png": {
-          "blob": "ab484fa377541ad75067552f3c167156",
+          "blob": "a525f7595c8ff221418340f1a94b1c87",
           "name": "telegram-cover-news.png",
-          "size": 469328,
+          "size": 468642,
           "type": "image/png"
         },
         "telegram-cover-slpk.png": {
@@ -418,15 +418,15 @@
     "Twitch": {
       "files": {
         "twitch-offline.png": {
-          "blob": "0f388a5466d2f781cd063d7394d05934",
+          "blob": "94a6dfa79a536ff8626be28a2715e137",
           "name": "twitch-offline.png",
-          "size": 881002,
+          "size": 880767,
           "type": "image/png"
         },
         "twitch-profile-banner.png": {
-          "blob": "84df5b66e2398a51b10f74491dcb37bc",
+          "blob": "84e12896e3af1814142f9e034a84fe44",
           "name": "twitch-profile-banner.png",
-          "size": 317169,
+          "size": 316877,
           "type": "image/png"
         },
         "panels-preview.png": {
@@ -587,15 +587,15 @@
     "Wallpapers": {
       "files": {
         "wallpaper-desktop.png": {
-          "blob": "3d283082987ed424383e4585911873da",
+          "blob": "a0526385a2c92c56dff7b3e7c9e2ee05",
           "name": "wallpaper-desktop.png",
-          "size": 1011371,
+          "size": 1010686,
           "type": "image/png"
         },
         "wallpaper-phone.png": {
-          "blob": "a027c5c53737c79c97d06f6ea196e5af",
+          "blob": "71f295e78f1a44147317ff276ee53389",
           "name": "wallpaper-phone.png",
-          "size": 849050,
+          "size": 846356,
           "type": "image/png"
         }
       },
@@ -609,21 +609,21 @@
     "YouTube": {
       "files": {
         "end-screen-guides.png": {
-          "blob": "c2aa3473cac27071148b1613d93a0135",
+          "blob": "d8af347610cfa3e92875a5853a727dc9",
           "name": "end-screen-guides.png",
-          "size": 684962,
+          "size": 683633,
           "type": "image/png"
         },
         "end-screen.png": {
-          "blob": "690c6b3bb51bb9473c7fcc72ec75211a",
+          "blob": "0399391b523b1cd5cbda2836cd9a9f3f",
           "name": "end-screen.png",
-          "size": 556941,
+          "size": 555545,
           "type": "image/png"
         },
         "thumbnail-bg-dark.png": {
-          "blob": "b014992e80457e5f999e4c94847ba8d6",
+          "blob": "a8fc4068bde717837f52339ac90ede0f",
           "name": "thumbnail-bg-dark.png",
-          "size": 529041,
+          "size": 527208,
           "type": "image/png"
         },
         "thumbnail-bg-yellow.png": {
@@ -633,9 +633,9 @@
           "type": "image/png"
         },
         "thumbnail-example-highlights.png": {
-          "blob": "8fcfd156b69a2135cc9052c2d7bfeae0",
+          "blob": "5abe4f8fe0d3f9165d281149e19478f7",
           "name": "thumbnail-example-highlights.png",
-          "size": 537159,
+          "size": 536451,
           "type": "image/png"
         },
         "thumbnail-example-match.png": {
@@ -657,15 +657,15 @@
           "type": "image/png"
         },
         "youtube-banner-guides.png": {
-          "blob": "c6b8f5cf17cc10c0c1399d58ff6a7855",
+          "blob": "9f25b0af841c84b4769c87464bf08a07",
           "name": "youtube-banner-guides.png",
-          "size": 1391379,
+          "size": 1390378,
           "type": "image/png"
         },
         "youtube-banner.png": {
-          "blob": "8def77c7202e8d5592c5df48ccc68e86",
+          "blob": "7811eea2760a6a964f8dd0d0e968b3de",
           "name": "youtube-banner.png",
-          "size": 1418160,
+          "size": 1417477,
           "type": "image/png"
         },
         "youtube-watermark.png": {
@@ -716,9 +716,9 @@
   ],
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-13T15:13:07Z",
+    "at": "2026-12-13T17:40:49Z",
     "via": "Claude Code",
-    "note": "Шлейф-«комету» прибрано з усіх макетів; замість нього центральне коло з дугою бусту"
+    "note": "Центральне коло без жовтої дуги: лише тонкі кільця й лінія поля"
   },
   "layout": "files",
   "libraries": [],

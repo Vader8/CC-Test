@@ -38,16 +38,15 @@ const hex = (s = 1.6, o = 0.07, mask = 'radial-gradient(75% 80% at 50% 45%, #000
   div('hex ' + cls, `--s:${s};--o:${o};-webkit-mask:${mask};mask:${mask}`);
 const glow = (x, y, r, a = 0.16) => div('glow', `--x:${x};--y:${y};--r:${r};--a:${a}`);
 
-// Центральне коло арени: тонкі кільця навколо емблеми (як її власні кільця й коло кікоффу),
-// коротка жовта дуга (шкала бусту з гри) і середня лінія поля, що згасає від центру.
-// cx, cy, r — центр і радіус емблеми; rings — радіуси кілець у r (перше з дугою, друге — шкала-риски);
-// line — 'h' / 'v' / '' ; arc — кути дуги в градусах (0 — праворуч, за годинниковою); spot — центральна точка.
+// Центральне коло арени: тонкі кільця навколо емблеми (як її власні кільця й коло кікоффу)
+// і середня лінія поля, що згасає від центру.
+// cx, cy, r — центр і радіус емблеми; rings — радіуси кілець у r (перше суцільне, друге — шкала-риски);
+// line — 'h' / 'v' / '' ; spot — жовта центральна точка (для фонів без емблеми).
 let arenaN = 0;
-function arena(W, H, { cx, cy, r, rings = [1.3, 1.7], line = 'h', arc = [-70, 15], reach = 3.6, spot = false, o = 1 }) {
+function arena(W, H, { cx, cy, r, rings = [1.3, 1.7], line = 'h', reach = 3.6, spot = false, o = 1 }) {
   const id = 'ar' + arenaN++;
   const f = (n) => +n.toFixed(1);
   const sw = Math.max(1.5, r / 120);
-  const pt = (deg, rr) => [cx + rr * Math.cos((deg * Math.PI) / 180), cy + rr * Math.sin((deg * Math.PI) / 180)];
   let out = '';
   if (line) {
     const D = r * reach;
@@ -63,11 +62,6 @@ function arena(W, H, { cx, cy, r, rings = [1.3, 1.7], line = 'h', arc = [-70, 15
   if (k1) {
     const r1 = r * k1;
     out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r1)}" fill="none" stroke="#F5F5F0" stroke-opacity="${0.18 * o}" stroke-width="${f(sw)}"/>`;
-    if (arc) {
-      const [ax, ay] = pt(arc[0], r1), [bx, by] = pt(arc[1], r1);
-      const large = ((arc[1] - arc[0] + 360) % 360) > 180 ? 1 : 0;
-      out += `<path d="M${f(ax)} ${f(ay)}A${f(r1)} ${f(r1)} 0 ${large} 1 ${f(bx)} ${f(by)}" fill="none" stroke="#FFD23F" stroke-opacity="${o}" stroke-width="${f(sw * 3)}"/>`;
-    }
   }
   if (k2) {
     const r2 = r * k2, n = 144, step = (2 * Math.PI * r2) / n;
@@ -175,7 +169,7 @@ function endScreen(guides) {
   return `<div class="ab" style="width:1920px;height:1080px">
     ${hex(1.6, 0.07, 'radial-gradient(70% 80% at 30% 45%, #000 30%, transparent 90%)')}
     ${glow('18%', '62%', '30% 40%', 0.2)}
-    ${arena(1920, 1080, { cx: 300, cy: 660, r: 163, line: '', rings: [1.22, 1.55], arc: [200, 285] })}
+    ${arena(1920, 1080, { cx: 300, cy: 660, r: 163, line: '', rings: [1.22, 1.55] })}
     ${div('', { left: 120, top: 118 }, cap('Дякуємо за перегляд', '', 26))}
     ${div('d', { left: 116, top: 196, fontSize: 118 }, 'Дивись<br><span class="y">далі</span>')}
     ${guides
@@ -321,7 +315,7 @@ add('discord/discord-invite-splash', 1920, 1080, `<div class="ab" style="width:1
   ${hex(1.6, 0.07, 'linear-gradient(90deg,#000,transparent 40%,transparent 60%,#000)')}
   ${glow('8%', '86%', '34% 46%', 0.16)}
   ${div('d ol', { left: 0, right: 0, top: 260, fontSize: 600, textAlign: 'center', '--sw': '3px', '--oa': 0.06, whiteSpace: 'nowrap' }, 'UC RL')}
-  ${arena(1920, 1080, { cx: 140, cy: 920, r: 280, line: '', arc: [-80, -10] })}
+  ${arena(1920, 1080, { cx: 140, cy: 920, r: 280, line: '' })}
   ${emblem(-140, 640, 560, 'ucrl-emblem', 'transform:rotate(-12deg)')}
   ${div('u5 m', { left: 120, top: 120, fontSize: 22 }, 'Ukrainian Community of Rocket League')}
 </div>`);
