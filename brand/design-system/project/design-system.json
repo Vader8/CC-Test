@@ -657,15 +657,9 @@
           "type": "image/png"
         },
         "youtube-banner-guides.png": {
-          "blob": "9f25b0af841c84b4769c87464bf08a07",
           "name": "youtube-banner-guides.png",
-          "size": 1390378,
-          "type": "image/png"
-        },
-        "youtube-banner.png": {
-          "blob": "7811eea2760a6a964f8dd0d0e968b3de",
-          "name": "youtube-banner.png",
-          "size": 1417477,
+          "blob": "9201d5af38bd3ecd06eaa17449939abd",
+          "size": 1362353,
           "type": "image/png"
         },
         "youtube-watermark.png": {
@@ -673,11 +667,45 @@
           "name": "youtube-watermark.png",
           "size": 13520,
           "type": "image/png"
+        },
+        "youtube-banner-1-arena.png": {
+          "name": "youtube-banner-1-arena.png",
+          "blob": "16084fe9f8a65769cd0dc43ab9c0584d",
+          "size": 1391462,
+          "type": "image/png"
+        },
+        "youtube-banner-2-lockup.png": {
+          "name": "youtube-banner-2-lockup.png",
+          "blob": "3c655cdae98724263b11403b4552bd9a",
+          "size": 893794,
+          "type": "image/png"
+        },
+        "youtube-banner-3-crest.png": {
+          "name": "youtube-banner-3-crest.png",
+          "blob": "db6aa9b192fa9f6b57601a9bd45679e0",
+          "size": 729010,
+          "type": "image/png"
+        },
+        "youtube-banner-4-boost.png": {
+          "name": "youtube-banner-4-boost.png",
+          "blob": "fb1c1a77900446c9a388fc5092e48fca",
+          "size": 438570,
+          "type": "image/png"
+        },
+        "banners-preview.png": {
+          "name": "banners-preview.png",
+          "blob": "821f86d2bffe13ba12d40416d769fbb3",
+          "size": 1444771,
+          "type": "image/png"
         }
       },
       "name": "YouTube",
       "order": [
-        "youtube-banner.png",
+        "youtube-banner-1-arena.png",
+        "youtube-banner-2-lockup.png",
+        "youtube-banner-3-crest.png",
+        "youtube-banner-4-boost.png",
+        "banners-preview.png",
         "youtube-banner-guides.png",
         "youtube-avatar.png",
         "youtube-watermark.png",
@@ -716,9 +744,9 @@
   ],
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-13T17:40:49Z",
+    "at": "2026-12-14T15:23:50Z",
     "via": "Claude Code",
-    "note": "Центральне коло без жовтої дуги: лише тонкі кільця й лінія поля"
+    "note": "YouTube: 4 варіанти банера каналу й порівняння для ТБ, компʼютера й телефона"
   },
   "layout": "files",
   "libraries": [],

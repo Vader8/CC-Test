@@ -43,7 +43,7 @@ const glow = (x, y, r, a = 0.16) => div('glow', `--x:${x};--y:${y};--r:${r};--a:
 // cx, cy, r — центр і радіус емблеми; rings — радіуси кілець у r (перше суцільне, друге — шкала-риски);
 // line — 'h' / 'v' / '' ; spot — жовта центральна точка (для фонів без емблеми).
 let arenaN = 0;
-function arena(W, H, { cx, cy, r, rings = [1.3, 1.7], line = 'h', reach = 3.6, spot = false, o = 1 }) {
+function arena(W, H, { cx, cy, r, rings = [1.3, 1.7], line = 'h', reach = 3.6, spot = false, o = 1, ink = '#F5F5F0' }) {
   const id = 'ar' + arenaN++;
   const f = (n) => +n.toFixed(1);
   const sw = Math.max(1.5, r / 120);
@@ -52,8 +52,8 @@ function arena(W, H, { cx, cy, r, rings = [1.3, 1.7], line = 'h', reach = 3.6, s
     const D = r * reach;
     const [x1, y1, x2, y2] = line === 'h' ? [cx - D, cy, cx + D, cy] : [cx, cy - D, cx, cy + D];
     out += `<linearGradient id="${id}l" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}">
-      <stop offset="0" stop-color="#F5F5F0" stop-opacity="0"/><stop offset=".38" stop-color="#F5F5F0" stop-opacity="${0.13 * o}"/>
-      <stop offset=".62" stop-color="#F5F5F0" stop-opacity="${0.13 * o}"/><stop offset="1" stop-color="#F5F5F0" stop-opacity="0"/></linearGradient>`;
+      <stop offset="0" stop-color="${ink}" stop-opacity="0"/><stop offset=".38" stop-color="${ink}" stop-opacity="${0.13 * o}"/>
+      <stop offset=".62" stop-color="${ink}" stop-opacity="${0.13 * o}"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></linearGradient>`;
     out += line === 'h'
       ? `<rect x="${f(x1)}" y="${f(cy - sw / 2)}" width="${f(2 * D)}" height="${f(sw)}" fill="url(#${id}l)"/>`
       : `<rect x="${f(cx - sw / 2)}" y="${f(y1)}" width="${f(sw)}" height="${f(2 * D)}" fill="url(#${id}l)"/>`;
@@ -61,11 +61,11 @@ function arena(W, H, { cx, cy, r, rings = [1.3, 1.7], line = 'h', reach = 3.6, s
   const [k1, k2] = rings;
   if (k1) {
     const r1 = r * k1;
-    out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r1)}" fill="none" stroke="#F5F5F0" stroke-opacity="${0.18 * o}" stroke-width="${f(sw)}"/>`;
+    out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r1)}" fill="none" stroke="${ink}" stroke-opacity="${0.18 * o}" stroke-width="${f(sw)}"/>`;
   }
   if (k2) {
     const r2 = r * k2, n = 144, step = (2 * Math.PI * r2) / n;
-    out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r2)}" fill="none" stroke="#F5F5F0" stroke-opacity="${0.12 * o}" stroke-width="${f(sw * 6)}" stroke-dasharray="${f(sw)} ${f(step - sw)}"/>`;
+    out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r2)}" fill="none" stroke="${ink}" stroke-opacity="${0.12 * o}" stroke-width="${f(sw * 6)}" stroke-dasharray="${f(sw)} ${f(step - sw)}"/>`;
   }
   if (spot) out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sw * 5)}" fill="#FFD23F" fill-opacity="${o}"/>`;
   return `<svg style="left:0;top:0;width:${W}px;height:${H}px" viewBox="0 0 ${W} ${H}">${out}</svg>`;
@@ -84,28 +84,74 @@ const A = [];
 const add = (file, w, h, html, opt = {}) => A.push({ file, w, h, html, ...opt });
 
 // ====== YouTube ======
-function ytBanner(guides) {
-  const W = 2560, H = 1440;
-  let h = `<div class="ab" style="width:${W}px;height:${H}px">
+// Банер каналу 2560×1440. ТБ показує все; компʼютер — смугу 2560×423 по центру (y 508–931);
+// «видно на всіх пристроях» — 1546×423 по центру (x 507–2053, y 508–931). Усе важливе — лише там.
+const ytGuides = () =>
+  div('guide guide--soft', { left: 0, top: 0, width: 2560, height: 1440 }, 'TV: увесь банер 2560×1440') +
+  div('guide guide--soft', { left: 0, top: 508, width: 2560, height: 424 }, 'Компʼютер: 2560×423') +
+  div('guide guide--soft', { left: 352, top: 508, width: 1856, height: 424, borderStyle: 'dotted', display: 'flex', alignItems: 'flex-end' }, 'Планшет: 1855×423') +
+  div('guide', { left: 507, top: 508, width: 1546, height: 424, display: 'flex', justifyContent: 'flex-end' }, 'Видно на всіх пристроях: 1546×423');
+
+const YT_BANNERS = {
+  // 1. Арена: слоган і контакти зліва, емблема в центральному колі справа
+  arena: () => `<div class="ab" style="width:2560px;height:1440px">
     ${hex(1.8, 0.06, 'radial-gradient(60% 70% at 55% 50%, #000 20%, transparent 90%)')}
-    ${glow('72%', '50%', '38% 48%', 0.2)}
+    ${glow('72%', '50%', '38% 48%', 0.16)}
     ${div('d ol', { left: 0, right: 0, top: 210, fontSize: 820, textAlign: 'center', '--sw': '3px', '--oa': 0.07, whiteSpace: 'nowrap' }, 'UC RL')}
-    ${arena(W, H, { cx: 1838, cy: 720, r: 210, line: 'v' })}
-    ${emblem(1628, 510, 420)}
+    ${arena(2560, 1440, { cx: 1800, cy: 720, r: 210, line: 'v' })}
+    ${emblem(1590, 510, 420)}
     ${div('', { left: 560, top: 548 }, cap('Українська спільнота Rocket League', '', 26))}
     ${div('d', { left: 556, top: 628, fontSize: 124 }, 'Кікофф<br><span class="y">за тобою.</span>')}
-    ${contacts(560, 864, 20)}
-  `;
-  if (guides) {
-    h += div('guide guide--soft', { left: 0, top: 0, width: W, height: H }, 'TV: увесь банер 2560×1440');
-    h += div('guide guide--soft', { left: 0, top: 508, width: W, height: 424 }, 'Десктоп: 2560×423');
-    h += div('guide guide--soft', { left: 352, top: 508, width: 1856, height: 424, borderStyle: 'dotted', display: 'flex', alignItems: 'flex-end' }, 'Планшет: 1855×423');
-    h += div('guide', { left: 507, top: 508, width: 1546, height: 424, display: 'flex', justifyContent: 'flex-end' }, 'Безпечна зона (телефон): 1546×423');
-  }
-  return h + '</div>';
+    ${contacts(560, 864, 20)}`,
+  // 2. Локап: горизонтальний логотип по центру, центральне коло й лінія поля через емблему
+  lockup: () => `<div class="ab" style="width:2560px;height:1440px">
+    ${hex(1.8, 0.06, 'radial-gradient(55% 60% at 50% 50%, #000 15%, transparent 85%)')}
+    ${glow('37%', '50%', '26% 36%', 0.14)}
+    ${div('stripes', 'right:-80px;top:-80px;width:900px;height:420px;--k:1.6;opacity:.16;-webkit-mask:linear-gradient(200deg,#000 10%,transparent 70%)')}
+    ${div('stripes', 'left:-80px;bottom:-80px;width:900px;height:420px;--k:1.6;opacity:.16;-webkit-mask:linear-gradient(20deg,#000 10%,transparent 70%)')}
+    ${arena(2560, 1440, { cx: 957, cy: 720, r: 170, line: 'v', rings: [1.3, 1.72], reach: 4.2 })}
+    ${logo('lockup/ucrl-lockup-horizontal.svg', 787, 550, 987)}`,
+  // 3. Герб: «UC ◉ RL» — емблема між літерами, підпис українською
+  crest: () => `<div class="ab" style="width:2560px;height:1440px">
+    ${hex(1.8, 0.07, 'radial-gradient(60% 55% at 50% 50%, #000 20%, transparent 85%)')}
+    ${glow('50%', '50%', '22% 34%', 0.16)}
+    ${arena(2560, 1440, { cx: 1280, cy: 700, r: 150, line: '', rings: [1.3, 1.66] })}
+    ${div('row d', 'left:0;right:0;top:540px;height:320px;justify-content:center;gap:56px;font-size:262px;line-height:1;letter-spacing:-.04em;white-space:nowrap',
+      `<span>UC</span><img src="${LOGO}emblem/ucrl-emblem.svg" style="width:300px;height:300px;flex:none" alt=""><span class="y" style="margin-left:-14px">RL</span>`)}
+    ${div('u5 m', { left: 0, right: 0, top: 884, fontSize: 24, textAlign: 'center' }, 'Українська спільнота Rocket League')}
+    ${div('vignette', '')}`,
+  // 4. Буст: жовтий фон, чорний текст, емблема з тінню
+  boost: () => `<div class="ab ab--boost" style="width:2560px;height:1440px">
+    ${div('lanes', 'inset:0')}
+    ${div('stripes', 'right:-80px;top:-80px;width:1100px;height:470px;--c:#000;--k:1.6;opacity:.9;-webkit-mask:linear-gradient(90deg,transparent,#000 70%)')}
+    ${div('stripes', 'left:-80px;bottom:-80px;width:1100px;height:470px;--c:#000;--k:1.6;opacity:.9;-webkit-mask:linear-gradient(270deg,transparent,#000 70%)')}
+    ${arena(2560, 1440, { cx: 1800, cy: 720, r: 200, line: 'v', ink: '#000', rings: [1.3, 1.7] })}
+    ${emblem(1600, 520, 400, 'ucrl-emblem', 'filter:drop-shadow(0 24px 40px rgba(0,0,0,.35))')}
+    ${div('', { left: 560, top: 556 }, cap('Українська спільнота Rocket League', 'cap--ink', 26))}
+    ${div('d k', { left: 552, top: 636, fontSize: 210, letterSpacing: '-.045em' }, 'UC RL')}
+    ${div('h k', { left: 560, top: 830, fontSize: 52 }, 'Кікофф за тобою.')}`,
+};
+const YT_ORDER = [['arena', 'Арена'], ['lockup', 'Локап'], ['crest', 'Герб'], ['boost', 'Буст']];
+YT_ORDER.forEach(([k], i) => add(`youtube/banners/youtube-banner-${i + 1}-${k}`, 2560, 1440, YT_BANNERS[k]() + '</div>'));
+add('youtube/youtube-banner-guides', 2560, 1440, YT_BANNERS.arena() + ytGuides() + '</div>', { draft: true });
+// Порівняння: кожен варіант на ТБ, компʼютері й телефоні (рендериться після самих банерів)
+{
+  const W = 1960, row = 620, H = 100 + YT_ORDER.length * row;
+  const src = (i, k) => `../../brand/kit/youtube/banners/youtube-banner-${i + 1}-${k}.png`;
+  const view = (u, x, y, w, h, bx, by, bw, bh) =>
+    div('', `left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:10px;background:url(${u}) ${-bx}px ${-by}px / ${bw}px ${bh}px no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.14)`);
+  const lab = (t, x, y) => div('m', { left: x, top: y, fontSize: 20, fontWeight: 500 }, t);
+  let h = `<div class="ab" style="width:${W}px;height:${H}px;background:#141414">
+    ${div('h', { left: 60, top: 44, fontSize: 34 }, 'Банер YouTube: варіанти')}`;
+  YT_ORDER.forEach(([k, name], i) => {
+    const y = 120 + i * row, u = src(i, k);
+    h += div('d', { left: 60, top: y, fontSize: 30 }, `${i + 1} · <span class="y">${name}</span>`);
+    h += lab('Телевізор', 60, y + 56) + view(u, 60, y + 88, 512, 288, 0, 0, 512, 288);
+    h += lab('Компʼютер', 620, y + 56) + view(u, 620, y + 88, 1280, 212, 0, 254, 1280, 720);
+    h += lab('Телефон — видно на всіх пристроях', 620, y + 330) + view(u, 620, y + 362, 773, 212, 253.5, 254, 1280, 720);
+  });
+  add('youtube/banners/banners-preview', W, H, h + '</div>');
 }
-add('youtube/youtube-banner', 2560, 1440, ytBanner(false));
-add('youtube/youtube-banner-guides', 2560, 1440, ytBanner(true), { draft: true });
 
 add('youtube/youtube-avatar', 800, 800, `<div class="ab" style="width:800px;height:800px">${mark(0, 0, 800)}</div>`);
 add('youtube/youtube-watermark', 150, 150, `<div class="ab ab--clear" style="width:150px;height:150px">${mark(0, 0, 150, 'ucrl-mark-mono-white')}</div>`, { alpha: true });
