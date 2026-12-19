@@ -73,11 +73,18 @@
           "name": "header-slpk.png",
           "size": 124762,
           "type": "image/png"
+        },
+        "discord-server-icon-animated.gif": {
+          "name": "discord-server-icon-animated.gif",
+          "blob": "6eaa32f7007d9237426cc65bacbb4ec6",
+          "size": 962211,
+          "type": "image/gif"
         }
       },
       "name": "Discord",
       "order": [
         "discord-server-icon.png",
+        "discord-server-icon-animated.gif",
         "discord-server-banner.png",
         "discord-invite-splash.png",
         "header-news.png",
@@ -744,9 +751,9 @@
   ],
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-14T15:23:50Z",
+    "at": "2026-12-19T14:41:43Z",
     "via": "Claude Code",
-    "note": "YouTube: 4 варіанти банера каналу й порівняння для ТБ, компʼютера й телефона"
+    "note": "Discord: анімована піктограма сервера (GIF)"
   },
   "layout": "files",
   "libraries": [],
