@@ -66,7 +66,7 @@ node tools/brand-kit/build-logos.js
 node tools/brand-kit/render-kit.js youtube
 ```
 
-Анімована іконка сервера Discord (GIF) — `node tools/brand-kit/render-animated.js`.
+Анімована іконка сервера Discord (GIF): `node tools/brand-kit/render-animated.js` — повна емблема, або з аргументом `mark` — спрощений знак.
 
 Щоб змінити текст на вставці, відредагуй рядок у `assets.js` і перезапусти рендер. Повний перелік файлів і розмірів — у `brand/design-system/project/06-platforms.md` і `09-files.md`.
 

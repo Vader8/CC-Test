@@ -76,8 +76,14 @@
         },
         "discord-server-icon-animated.gif": {
           "name": "discord-server-icon-animated.gif",
-          "blob": "6eaa32f7007d9237426cc65bacbb4ec6",
-          "size": 962211,
+          "blob": "e905acf3cd52f1543062d72499e2bde4",
+          "size": 2303482,
+          "type": "image/gif"
+        },
+        "discord-server-icon-animated-mark.gif": {
+          "name": "discord-server-icon-animated-mark.gif",
+          "blob": "d1c42e03fa0b08a37dbc8be2a8991f43",
+          "size": 1000475,
           "type": "image/gif"
         }
       },
@@ -85,6 +91,7 @@
       "order": [
         "discord-server-icon.png",
         "discord-server-icon-animated.gif",
+        "discord-server-icon-animated-mark.gif",
         "discord-server-banner.png",
         "discord-invite-splash.png",
         "header-news.png",
@@ -751,9 +758,9 @@
   ],
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-19T14:41:43Z",
+    "at": "2026-12-19T14:43:25Z",
     "via": "Claude Code",
-    "note": "Discord: анімована піктограма сервера (GIF)"
+    "note": "Discord: анімована іконка з повною емблемою (і окремо зі спрощеним знаком)"
   },
   "layout": "files",
   "libraries": [],
